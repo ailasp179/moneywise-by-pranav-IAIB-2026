@@ -1,0 +1,6 @@
+{
+  "name": "MoneyWise",
+  "description": "Pocket money and savings tracker in Indian Rupees with local storage, Chart.js spending breakdown, goal tracking, and smart financial alerts.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
