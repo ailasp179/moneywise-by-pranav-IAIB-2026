@@ -345,6 +345,94 @@
         animation: microShake 220ms ease-in-out;
       }
 
+      /* Emergency Savings Ascending Staircase Visuals */
+      .streak-stage {
+        background:
+          radial-gradient(110% 90% at 88% 12%, rgba(16, 185, 129, 0.24), transparent 55%),
+          radial-gradient(100% 100% at 10% 95%, rgba(99, 102, 241, 0.30), transparent 55%),
+          linear-gradient(160deg, #0f172a 0%, #1e1b4b 60%, #0f172a 100%);
+      }
+
+      .streak-bar-fill {
+        transform-origin: bottom center;
+        transition: transform 560ms cubic-bezier(0.22, 1.32, 0.36, 1), opacity 320ms ease;
+        will-change: transform, opacity;
+      }
+
+      .streak-bar-fill.unlit {
+        transform: scaleY(0);
+        opacity: 0;
+      }
+
+      .streak-bar-fill.lit {
+        transform: scaleY(1);
+        opacity: 1;
+      }
+
+      .streak-bar-glow {
+        position: relative;
+        overflow: hidden;
+      }
+
+      .streak-bar-glow::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          0deg,
+          transparent 0%,
+          rgba(255, 255, 255, 0.34) 50%,
+          transparent 100%
+        );
+        transform: translate3d(0, 100%, 0);
+        animation: verticalSweep 2.8s ease-in-out infinite;
+      }
+
+      @keyframes verticalSweep {
+        0% { transform: translate3d(0, 100%, 0); }
+        65%, 100% { transform: translate3d(0, -100%, 0); }
+      }
+
+      @keyframes climberBob {
+        0%, 100% { transform: translate3d(-50%, 0, 0); }
+        50% { transform: translate3d(-50%, -7px, 0); }
+      }
+
+      .climber-beacon {
+        animation: climberBob 1.9s ease-in-out infinite;
+      }
+
+      @keyframes trophyPulse {
+        0%, 100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.55), 0 0 26px rgba(16, 185, 129, 0.45); }
+        50% { box-shadow: 0 0 0 10px rgba(251, 191, 36, 0), 0 0 36px rgba(52, 211, 153, 0.72); }
+      }
+
+      .trophy-bar-won {
+        animation: trophyPulse 2s ease-in-out infinite;
+      }
+
+      @keyframes noSpendGlow {
+        0%, 100% {
+          box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.45), 0 10px 24px -10px rgba(245, 158, 11, 0.45);
+        }
+        50% {
+          box-shadow: 0 0 0 6px rgba(251, 191, 36, 0), 0 14px 28px -8px rgba(249, 115, 22, 0.58);
+        }
+      }
+
+      .nospend-glow-active {
+        animation: noSpendGlow 2.4s ease-in-out infinite;
+      }
+
+      @keyframes flameFlicker {
+        0%, 100% { transform: scale(1) rotate(-2deg); }
+        50% { transform: scale(1.1) rotate(3deg); }
+      }
+
+      .nospend-flame-active {
+        animation: flameFlicker 1.8s ease-in-out infinite;
+      }
+
       /* Accessible Reduced Motion */
       @media (prefers-reduced-motion: reduce) {
         *, *::before, *::after {
@@ -368,45 +456,23 @@
     <!-- Confetti Canvas (fires on hitting 100% goal!) -->
     <canvas id="confettiCanvas" aria-hidden="true"></canvas>
 
-    <!-- Compact Top Header (56px high, clean single row) -->
-    <header class="sticky top-0 z-30 h-14 bg-white/78 backdrop-blur-xl border-b border-slate-200/70">
-      <div class="max-w-6xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-4">
-        <button
-          type="button"
-          data-nav="overview"
-          class="flex items-center gap-2.5 text-slate-900 font-bold text-lg tracking-tight whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded-lg"
-        >
-          <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-600 via-violet-600 to-cyan-500 text-white flex items-center justify-center shadow-sm shrink-0">
-            <i data-lucide="wallet" class="w-4 h-4"></i>
-          </span>
-          <span>MoneyWise</span>
-        </button>
-
-        <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600" aria-label="Header quick navigation">
-          <button type="button" data-nav="overview" class="header-nav-link hover:text-slate-900 transition-colors whitespace-nowrap shrink-0">Overview</button>
-          <button type="button" data-nav="budgets" class="header-nav-link hover:text-slate-900 transition-colors whitespace-nowrap shrink-0">Budgets</button>
-          <button type="button" data-nav="history" class="header-nav-link hover:text-slate-900 transition-colors whitespace-nowrap shrink-0">History</button>
-          <button type="button" data-nav="goal" class="header-nav-link hover:text-slate-900 transition-colors whitespace-nowrap shrink-0">Goal</button>
-        </nav>
-
-        <div class="flex items-center gap-2 shrink-0">
-          <p id="todayLabel" class="hidden sm:block text-xs font-medium text-slate-500 tabular-nums whitespace-nowrap"></p>
-          <button
-            type="button"
-            id="headerAddBtn"
-            class="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.97] text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 transition-all whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
-          >
-            <i data-lucide="plus" class="w-4 h-4"></i>
-            <span>Add Entry</span>
-          </button>
-        </div>
-      </div>
-    </header>
-
-    <!-- Main Single-Scroll Container -->
+    <!-- Main Single-Scroll Container (Top bar removed — all fast navigation lives in bottom dock) -->
     <main class="max-w-6xl mx-auto px-4 sm:px-6 pt-5 sm:pt-7 pb-dock space-y-12 sm:space-y-16">
       <!-- ==================== SECTION: OVERVIEW ==================== -->
-      <section id="view-overview" class="view-section scroll-mt-20 space-y-5 sm:space-y-6">
+      <section id="view-overview" class="view-section scroll-mt-6 space-y-5 sm:space-y-6">
+        <!-- Minimal Inline Brand Title Row -->
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 via-violet-600 to-cyan-500 text-white flex items-center justify-center shadow-sm shrink-0">
+              <i data-lucide="wallet" class="w-4 h-4"></i>
+            </span>
+            <div>
+              <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 leading-tight">MoneyWise</h1>
+              <p class="text-[11px] font-medium text-slate-500 leading-tight">Pocket Money &amp; Savings Tracker</p>
+            </div>
+          </div>
+          <p id="todayLabel" class="text-xs font-semibold text-slate-500 tabular-nums whitespace-nowrap"></p>
+        </div>
         <!-- Hero Dark Aurora Balance Vault -->
         <div class="vault-card rounded-3xl p-5 sm:p-7 text-white shadow-vault stagger-item" style="--i: 0">
           <div class="vault-shimmer" aria-hidden="true"></div>
@@ -420,6 +486,25 @@
                 ₹0
               </p>
               <p id="kpiBalanceSub" class="text-xs sm:text-sm text-cyan-200/90 tabular-nums"></p>
+              <!-- Highlighted No-Spend Streak Spotlight -->
+              <div
+                id="heroNoSpendSpotlight"
+                class="mt-2 inline-flex items-center gap-3 rounded-2xl px-3.5 py-2.5 border border-amber-300/45 bg-gradient-to-r from-amber-500/25 via-orange-500/20 to-rose-500/20 backdrop-blur-md nospend-glow-active transition-all"
+              >
+                <span
+                  id="heroNoSpendIconWrap"
+                  class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-300 via-amber-400 to-orange-500 text-slate-950 flex items-center justify-center shrink-0 shadow-md"
+                >
+                  <i data-lucide="flame" class="w-4 h-4 nospend-flame-active"></i>
+                </span>
+                <div class="leading-tight">
+                  <div class="flex items-center gap-2">
+                    <span id="heroNoSpendDays" class="font-mono text-base sm:text-lg font-extrabold text-amber-200 tabular-nums">0 days</span>
+                    <span id="heroNoSpendTag" class="px-1.5 py-0.5 rounded-md bg-amber-300 text-slate-950 text-[10px] font-extrabold uppercase tracking-wider">Active</span>
+                  </div>
+                  <p id="heroNoSpendSub" class="text-[11px] font-semibold text-amber-100/90 mt-0.5">No-Spend Streak</p>
+                </div>
+              </div>
             </div>
 
             <!-- In / Out Metric Pair -->
@@ -469,55 +554,84 @@
               <i data-lucide="gauge" class="w-3.5 h-3.5"></i>
               <span>View Budgets</span>
             </button>
+            <button
+              type="button"
+              data-nav="streak"
+              class="min-h-[40px] px-3.5 py-2 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 border border-amber-300/35 text-amber-100 text-xs font-semibold inline-flex items-center gap-1.5 transition-all active:scale-[0.97]"
+            >
+              <i data-lucide="shield" class="w-3.5 h-3.5"></i>
+              <span id="heroStreakBadge">Emergency Savings</span>
+            </button>
           </div>
         </div>
 
-        <!-- F6: Smart Alerts Row -->
+        <!-- F6: Highlighted Smart Alerts Row (Expert Fintech Color Palette) -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 stagger-item" style="--i: 1">
-          <!-- Alert 1: Date-based Goal Alert -->
-          <article class="glass-card rounded-2xl p-5 flex flex-col gap-3 hover:-translate-y-0.5 transition-transform">
+          <!-- Alert 1: Goal Pace Alert (Royal Indigo / Violet) -->
+          <article class="relative overflow-hidden rounded-3xl p-5 flex flex-col gap-3 text-white bg-gradient-to-br from-indigo-600 via-violet-600 to-indigo-800 shadow-lg shadow-indigo-600/20 hover:-translate-y-1 transition-transform">
             <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-semibold text-indigo-700">Goal Pace Alert</span>
-              <span class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+              <span class="text-xs font-bold tracking-wide text-indigo-100">Goal Pace Alert</span>
+              <span class="w-9 h-9 rounded-xl bg-white/20 backdrop-blur-sm text-white flex items-center justify-center shrink-0">
                 <i data-lucide="calendar-clock" class="w-4 h-4"></i>
               </span>
             </div>
-            <p id="alertGoalText" class="text-sm font-semibold text-slate-900 leading-snug"></p>
-            <p id="alertGoalSub" class="text-xs text-slate-500 mt-auto tabular-nums"></p>
+            <p id="alertGoalText" class="text-base font-bold text-white leading-snug"></p>
+            <p id="alertGoalSub" class="text-xs text-indigo-100/90 mt-auto tabular-nums"></p>
           </article>
 
-          <!-- Alert 2: Category Share Alert -->
-          <article class="glass-card rounded-2xl p-5 flex flex-col gap-3 hover:-translate-y-0.5 transition-transform">
+          <!-- Alert 2: Top Category Share (Sunset Coral / Rose) -->
+          <article class="relative overflow-hidden rounded-3xl p-5 flex flex-col gap-3 text-white bg-gradient-to-br from-rose-500 via-pink-600 to-orange-500 shadow-lg shadow-rose-500/20 hover:-translate-y-1 transition-transform">
             <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-semibold text-rose-700">Top Category Share</span>
-              <span class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+              <span class="text-xs font-bold tracking-wide text-rose-50">Top Category Share</span>
+              <span class="w-9 h-9 rounded-xl bg-white/20 backdrop-blur-sm text-white flex items-center justify-center shrink-0">
                 <i data-lucide="pie-chart" class="w-4 h-4"></i>
               </span>
             </div>
-            <p id="alertCategoryText" class="text-sm font-semibold text-slate-900 leading-snug"></p>
-            <p id="alertCategorySub" class="text-xs text-slate-500 mt-auto tabular-nums"></p>
+            <p id="alertCategoryText" class="text-base font-bold text-white leading-snug"></p>
+            <p id="alertCategorySub" class="text-xs text-rose-50/90 mt-auto tabular-nums"></p>
           </article>
 
-          <!-- Alert 3: Budget Watch + No-Spend Streak + Badges -->
-          <article class="glass-card rounded-2xl p-5 flex flex-col gap-3 hover:-translate-y-0.5 transition-transform">
+          <!-- Alert 3: Monthly Limit & Streak (Dynamic Emerald / Amber / Crimson) -->
+          <article
+            id="alertBonusCard"
+            class="relative overflow-hidden rounded-3xl p-5 flex flex-col gap-3 text-white bg-gradient-to-br from-emerald-600 via-teal-600 to-cyan-700 shadow-lg shadow-emerald-600/20 hover:-translate-y-1 transition-transform"
+          >
             <div class="flex items-center justify-between gap-2">
-              <span id="alertBonusLabel" class="text-xs font-semibold text-emerald-700">Monthly Limit &amp; Streak</span>
-              <span id="alertBonusIconWrap" class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+              <span id="alertBonusLabel" class="text-xs font-bold tracking-wide text-emerald-50">Monthly Limit &amp; Streak</span>
+              <span id="alertBonusIconWrap" class="w-9 h-9 rounded-xl bg-white/20 backdrop-blur-sm text-white flex items-center justify-center shrink-0">
                 <i data-lucide="flame" class="w-4 h-4"></i>
               </span>
             </div>
             <div class="space-y-2">
               <div class="flex items-baseline justify-between gap-2 text-xs">
-                <span id="monthlyLimitText" class="font-semibold text-slate-900 tabular-nums"></span>
-                <span id="monthlyLimitStatus" class="font-semibold whitespace-nowrap"></span>
+                <span id="monthlyLimitText" class="font-bold text-white text-sm tabular-nums"></span>
+                <span id="monthlyLimitStatus" class="font-bold text-white/95 whitespace-nowrap"></span>
               </div>
-              <div class="h-2 w-full rounded-full bg-slate-200/75 overflow-hidden">
-                <div id="monthlyLimitBar" class="progress-fill h-full rounded-full bg-emerald-500" style="width: 0%"></div>
+              <div class="h-2.5 w-full rounded-full bg-white/25 overflow-hidden">
+                <div id="monthlyLimitBar" class="progress-fill h-full rounded-full bg-white" style="width: 0%"></div>
               </div>
-              <p id="streakText" class="text-xs text-slate-600 tabular-nums"></p>
-              <p id="budgetWatchNote" class="text-xs font-medium text-amber-700 hidden"></p>
+              <div
+                id="noSpendCallout"
+                class="mt-2.5 rounded-2xl p-3 border border-amber-200/60 bg-gradient-to-r from-amber-400/35 via-orange-400/30 to-white/20 backdrop-blur-sm flex items-center gap-3 shadow-inner transition-all"
+              >
+                <span
+                  id="noSpendIconWrap"
+                  class="w-10 h-10 rounded-xl bg-amber-300 text-slate-950 flex items-center justify-center shrink-0 shadow-md"
+                >
+                  <i data-lucide="flame" class="w-5 h-5 nospend-flame-active"></i>
+                </span>
+                <div class="min-w-0 flex-1 leading-tight">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-100">No-Spend Streak</span>
+                    <span id="noSpendBadge" class="px-1.5 py-0.5 rounded-md bg-amber-300 text-slate-950 text-[10px] font-extrabold uppercase tracking-wider whitespace-nowrap">Active</span>
+                  </div>
+                  <p id="noSpendCount" class="font-mono text-lg font-extrabold text-white tabular-nums mt-0.5">0 days</p>
+                  <p id="streakText" class="text-[11px] font-semibold text-white/95 tabular-nums mt-0.5"></p>
+                </div>
+              </div>
+              <p id="budgetWatchNote" class="text-xs font-bold text-amber-100 hidden"></p>
             </div>
-            <div id="badgesContainerMini" class="pt-2 border-t border-slate-200/60 flex flex-wrap gap-x-3 gap-y-1.5 mt-auto"></div>
+            <div id="badgesContainerMini" class="pt-2 border-t border-white/20 flex flex-wrap justify-center gap-x-3 gap-y-1.5 mt-auto"></div>
           </article>
         </div>
 
@@ -586,30 +700,69 @@
           </button>
         </div>
 
-        <!-- Overall Monthly Spending Limit Hero Card -->
-        <div id="overallBudgetCard" class="glass-card rounded-3xl p-5 sm:p-6 space-y-4 stagger-item" style="--i: 1">
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <div>
-              <p class="text-xs font-medium text-slate-500">Overall Monthly Spending Cap</p>
-              <div class="flex items-baseline flex-wrap gap-2 mt-1 tabular-nums">
-                <span id="bdgOverallSpent" class="font-mono text-2xl sm:text-3xl font-bold text-slate-900">₹0</span>
-                <span class="text-slate-400 text-sm">of</span>
-                <span id="bdgOverallLimit" class="font-mono text-lg font-semibold text-slate-600">₹3,000</span>
+        <!-- Overall Monthly Spending Limit + Monthly Savings Target Columns -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 stagger-item" style="--i: 1">
+          <!-- Column 1: Overall Monthly Spending Cap -->
+          <div id="overallBudgetCard" class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div>
+                <p class="text-xs font-semibold text-slate-500">Overall Monthly Spending Cap</p>
+                <div class="flex items-baseline flex-wrap gap-2 mt-1 tabular-nums">
+                  <span id="bdgOverallSpent" class="font-mono text-2xl sm:text-3xl font-bold text-slate-900">₹0</span>
+                  <span class="text-slate-400 text-sm">of</span>
+                  <span id="bdgOverallLimit" class="font-mono text-lg font-semibold text-slate-600">₹3,000</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-3">
+                <span id="bdgOverallStatus" class="text-sm font-bold whitespace-nowrap">On track</span>
+                <span id="bdgOverallPct" class="font-mono text-xl font-bold tabular-nums text-slate-900">0%</span>
               </div>
             </div>
-            <div class="flex items-center gap-3">
-              <span id="bdgOverallStatus" class="text-sm font-bold whitespace-nowrap">On track</span>
-              <span id="bdgOverallPct" class="font-mono text-xl font-bold tabular-nums text-slate-900">0%</span>
+
+            <div class="h-3.5 w-full rounded-full bg-slate-200/80 overflow-hidden">
+              <div id="bdgOverallBar" class="progress-fill h-full rounded-full bg-emerald-500" style="width: 0%"></div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 tabular-nums">
+              <span id="bdgOverallRemaining"></span>
+              <span>Green &lt; 75% · Orange 75–99% · Red 100%+</span>
             </div>
           </div>
 
-          <div class="h-3.5 w-full rounded-full bg-slate-200/80 overflow-hidden">
-            <div id="bdgOverallBar" class="progress-fill h-full rounded-full bg-emerald-500" style="width: 0%"></div>
-          </div>
+          <!-- Column 2: Monthly Savings Target Column -->
+          <div id="savingsBudgetCard" class="glass-card rounded-3xl p-5 sm:p-6 space-y-4 border border-emerald-200/80 bg-gradient-to-br from-emerald-50/85 via-white to-teal-50/75">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div>
+                <p class="text-xs font-bold text-emerald-700 inline-flex items-center gap-1.5">
+                  <i data-lucide="piggy-bank" class="w-4 h-4"></i>
+                  <span>Monthly Savings Target</span>
+                </p>
+                <div class="flex items-baseline flex-wrap gap-2 mt-1 tabular-nums">
+                  <span id="bdgSavingsActual" class="font-mono text-2xl sm:text-3xl font-bold text-emerald-800">₹0</span>
+                  <span class="text-slate-400 text-sm">saved of</span>
+                  <span id="bdgSavingsTarget" class="font-mono text-lg font-semibold text-emerald-700">₹1,500</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-3">
+                <span id="bdgSavingsStatus" class="text-sm font-bold text-emerald-700 whitespace-nowrap">On track</span>
+                <span id="bdgSavingsPct" class="font-mono text-xl font-bold tabular-nums text-emerald-900">0%</span>
+              </div>
+            </div>
 
-          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 tabular-nums">
-            <span id="bdgOverallRemaining"></span>
-            <span>Green &lt; 75% · Orange 75–99% · Red 100%+</span>
+            <div class="h-3.5 w-full rounded-full bg-emerald-200/60 overflow-hidden">
+              <div id="bdgSavingsBar" class="progress-fill h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-500" style="width: 0%"></div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-emerald-800 tabular-nums">
+              <span id="bdgSavingsRemaining"></span>
+              <button
+                type="button"
+                id="editSavingsTargetBtn"
+                class="font-bold text-emerald-700 hover:text-emerald-900 underline underline-offset-2 whitespace-nowrap"
+              >
+                Edit Target
+              </button>
+            </div>
           </div>
         </div>
 
@@ -864,21 +1017,256 @@
           <div id="badgesGallery" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
         </section>
       </section>
+
+      <!-- ==================== SECTION: EMERGENCY SAVINGS ==================== -->
+      <section id="view-streak" class="scroll-mt-20 space-y-5 sm:space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
+          <div>
+            <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">Emergency Savings</h2>
+            <p id="streakSubtitle" class="text-sm text-slate-600 mt-0.5">
+              Set aside ₹200 a month up to ₹1,000 for emergencies and unlock ₹200 extra from parents · Tracked separately from daily expenses.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              id="replayStreakBtn"
+              class="min-h-[42px] px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.97] text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 transition-all whitespace-nowrap"
+            >
+              <i data-lucide="play" class="w-4 h-4"></i>
+              <span>Replay Climb</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-3xl p-5 sm:p-7 space-y-6">
+          <!-- Top Summary Metrics -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+            <div class="rounded-2xl bg-slate-50/90 border border-slate-200/70 p-4">
+              <p class="text-xs font-medium text-slate-500">Emergency Saved</p>
+              <p id="streakSavedStat" class="font-mono text-xl sm:text-2xl font-bold text-slate-900 tabular-nums mt-1">₹0</p>
+              <p id="streakOfGoalStat" class="text-[11px] text-slate-500 tabular-nums mt-0.5">of ₹1,000 goal</p>
+            </div>
+            <div class="rounded-2xl bg-slate-50/90 border border-slate-200/70 p-4">
+              <p class="text-xs font-medium text-slate-500">Challenge Progress</p>
+              <p id="streakStepsStat" class="font-mono text-xl sm:text-2xl font-bold text-indigo-700 tabular-nums mt-1">0 / 5</p>
+              <p id="streakPctStat" class="text-[11px] text-slate-500 tabular-nums mt-0.5">0% complete</p>
+            </div>
+            <div class="rounded-2xl bg-emerald-50/75 border border-emerald-200/70 p-4">
+              <p class="text-xs font-medium text-emerald-800">Parent Bonus</p>
+              <p id="streakBonusStat" class="font-mono text-xl sm:text-2xl font-bold text-emerald-700 tabular-nums mt-1">+₹200</p>
+              <p id="streakBonusStateStat" class="text-[11px] font-semibold text-emerald-700 mt-0.5">Locked until goal</p>
+            </div>
+          </div>
+
+          <!-- Ascending Staircase Step-Bar Arena -->
+          <div class="streak-stage rounded-3xl p-4 sm:p-6 text-white relative overflow-hidden">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+              <div>
+                <p class="text-xs font-semibold text-cyan-200">Stepwise Climb Visual</p>
+                <p id="streakStageCaption" class="text-sm text-slate-300 mt-0.5">
+                  Tap any step bar or hit Add below to grow your emergency savings fund.
+                </p>
+              </div>
+              <span
+                id="streakStageChip"
+                class="text-xs font-bold text-amber-300 tabular-nums whitespace-nowrap"
+              ></span>
+            </div>
+
+            <!-- Horizontal scroll safety on very narrow phones for custom >6 step streaks -->
+            <div class="overflow-x-auto pb-1">
+              <div
+                id="streakBarsContainer"
+                class="min-w-[300px] h-64 sm:h-72 flex items-end gap-2 sm:gap-3.5 pt-14 px-1 sm:px-2 border-b border-white/15 relative"
+                role="group"
+                aria-label="Emergency savings step bars"
+              ></div>
+            </div>
+          </div>
+
+          <!-- Status Banner + Controls -->
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pt-1">
+            <div id="streakBanner" class="flex items-start gap-3 min-w-0">
+              <span
+                id="streakBannerIconWrap"
+                class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0"
+              >
+                <i data-lucide="trending-up" class="w-5 h-5"></i>
+              </span>
+              <div class="min-w-0">
+                <p id="streakBannerTitle" class="text-sm font-bold text-slate-900"></p>
+                <p id="streakBannerDesc" class="text-xs text-slate-500 mt-0.5 tabular-nums"></p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <button
+                type="button"
+                id="streakResetBtn"
+                class="min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-200 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 text-xs sm:text-sm font-semibold text-slate-600 transition-colors whitespace-nowrap"
+              >
+                Reset
+              </button>
+              <button
+                type="button"
+                id="streakUndoStepBtn"
+                class="min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs sm:text-sm font-semibold text-slate-700 inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
+              >
+                <i data-lucide="minus" class="w-4 h-4"></i>
+                <span>Step Back</span>
+              </button>
+              <button
+                type="button"
+                id="streakAddStepBtn"
+                class="min-h-[44px] px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 hover:brightness-110 active:scale-[0.97] text-white text-xs sm:text-sm font-bold inline-flex items-center gap-2 shadow-sm transition-all whitespace-nowrap"
+              >
+                <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                <span id="streakAddStepLabel">Add ₹200 (Next Step)</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- ==================== SECTION: SHARE HISTORY SCREENSHOT ==================== -->
+      <section id="view-share" class="scroll-mt-6 space-y-5 sm:space-y-6">
+        <div>
+          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">History Screenshot &amp; Share</h2>
+          <p class="text-sm text-slate-600 mt-0.5">
+            Generate a clean snapshot of your pocket money history to send to a parent or mobile number.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- Controls Column -->
+          <div class="lg:col-span-5 glass-card rounded-3xl p-5 sm:p-6 space-y-4">
+            <h3 class="text-base font-bold text-slate-900">Recipient Details</h3>
+
+            <div>
+              <label for="shareRecipientInput" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                Recipient Name <span class="font-normal text-slate-400">(letters only, optional)</span>
+              </label>
+              <input
+                type="text"
+                id="shareRecipientInput"
+                maxlength="35"
+                placeholder="e.g., Mom or Dad"
+                autocomplete="off"
+                class="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+              />
+              <p id="errShareRecipient" role="alert" class="hidden mt-1.5 text-xs font-semibold text-rose-600"></p>
+            </div>
+
+            <div>
+              <label for="sharePhoneInput" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                Mobile Number (10 digits) <span class="text-rose-600">*</span>
+              </label>
+              <div class="relative">
+                <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-500">+91</span>
+                <input
+                  type="tel"
+                  id="sharePhoneInput"
+                  inputmode="numeric"
+                  maxlength="10"
+                  placeholder="9876543210"
+                  autocomplete="off"
+                  class="w-full min-h-[44px] pl-12 pr-3.5 py-2.5 rounded-xl border border-slate-200 bg-white font-mono text-sm font-bold text-slate-900 tabular-nums placeholder:text-slate-400 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+                />
+              </div>
+              <p id="errSharePhone" role="alert" class="hidden mt-1.5 text-xs font-semibold text-rose-600"></p>
+            </div>
+
+            <div>
+              <span class="block text-xs font-semibold text-slate-700 mb-1.5">History Range</span>
+              <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-200/70" role="group" aria-label="Screenshot history range">
+                <button type="button" data-share-range="all" class="share-range-btn min-h-[38px] px-2 rounded-lg text-xs font-semibold transition-all whitespace-nowrap">All Time</button>
+                <button type="button" data-share-range="week" class="share-range-btn min-h-[38px] px-2 rounded-lg text-xs font-semibold transition-all whitespace-nowrap">This Week</button>
+                <button type="button" data-share-range="filtered" class="share-range-btn min-h-[38px] px-2 rounded-lg text-xs font-semibold transition-all whitespace-nowrap">Filtered</button>
+              </div>
+            </div>
+
+            <div class="pt-1 space-y-2.5">
+              <button
+                type="button"
+                id="generateShotBtn"
+                class="w-full min-h-[46px] px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 via-violet-600 to-cyan-600 hover:brightness-110 active:scale-[0.98] text-white text-sm font-bold inline-flex items-center justify-center gap-2 shadow-sm transition-all"
+              >
+                <i data-lucide="camera" class="w-4 h-4"></i>
+                <span>Generate Screenshot</span>
+              </button>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  id="downloadShotBtn"
+                  class="min-h-[42px] px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs sm:text-sm font-semibold text-slate-700 inline-flex items-center justify-center gap-1.5 transition-colors"
+                >
+                  <i data-lucide="download" class="w-4 h-4"></i>
+                  <span>Download PNG</span>
+                </button>
+                <button
+                  type="button"
+                  id="copyShotBtn"
+                  class="min-h-[42px] px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs sm:text-sm font-semibold text-slate-700 inline-flex items-center justify-center gap-1.5 transition-colors"
+                >
+                  <i data-lucide="copy" class="w-4 h-4"></i>
+                  <span>Copy Image</span>
+                </button>
+              </div>
+
+              <button
+                type="button"
+                id="sendShotBtn"
+                class="w-full min-h-[46px] px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-sm font-bold inline-flex items-center justify-center gap-2 transition-all"
+              >
+                <i data-lucide="send" class="w-4 h-4"></i>
+                <span>Prepare &amp; Send to Mobile</span>
+              </button>
+
+              <a
+                id="whatsappShareLink"
+                href="#"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="hidden w-full min-h-[44px] px-4 py-2 rounded-xl bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 text-emerald-800 text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-colors"
+              >
+                <i data-lucide="message-circle" class="w-4 h-4"></i>
+                <span id="whatsappLinkLabel">Open WhatsApp to Send</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Live Screenshot Preview Column -->
+          <div class="lg:col-span-7 glass-card rounded-3xl p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-sm font-bold text-slate-900">Screenshot Preview</h3>
+              <span id="shareMetaLabel" class="text-xs font-medium text-slate-500 tabular-nums">Ready</span>
+            </div>
+            <div class="rounded-2xl overflow-hidden border border-slate-200 bg-slate-900/5 flex items-center justify-center p-2 sm:p-3">
+              <canvas
+                id="historyShotCanvas"
+                class="w-full h-auto max-w-full rounded-xl shadow-md bg-white"
+                aria-label="Generated transaction history screenshot preview"
+              ></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
 
-    <!-- ==================== FIXED BOTTOM NAVIGATION DOCK ==================== -->
+    <!-- ==================== FIXED BOTTOM NAVIGATION DOCK (ALL SECTIONS + QUICK ADD) ==================== -->
     <nav
       aria-label="Primary bottom navigation"
-      class="fixed bottom-0 left-0 right-0 z-40 dock-safe pointer-events-none px-3 sm:px-0 pb-2 sm:pb-4"
+      class="fixed bottom-0 left-0 right-0 z-40 dock-safe pointer-events-none px-2 sm:px-4 pb-2 sm:pb-3"
     >
-      <div class="pointer-events-auto max-w-md mx-auto h-16 bg-white/92 backdrop-blur-xl border border-white/90 rounded-2xl shadow-dock grid grid-cols-5 items-center px-1.5 relative">
+      <div class="pointer-events-auto max-w-xl mx-auto h-16 bg-white/94 backdrop-blur-xl border border-white rounded-2xl shadow-dock grid grid-cols-7 items-center px-1 relative">
         <button
           type="button"
           data-nav="overview"
           class="dock-btn min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-xl transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
         >
-          <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
-          <span class="text-[10px] font-semibold tracking-tight">Overview</span>
+          <i data-lucide="layout-dashboard" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+          <span class="text-[9.5px] sm:text-[10px] font-semibold tracking-tight whitespace-nowrap">Home</span>
         </button>
 
         <button
@@ -886,8 +1274,17 @@
           data-nav="budgets"
           class="dock-btn min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-xl transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
         >
-          <i data-lucide="gauge" class="w-5 h-5"></i>
-          <span class="text-[10px] font-semibold tracking-tight">Budgets</span>
+          <i data-lucide="gauge" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+          <span class="text-[9.5px] sm:text-[10px] font-semibold tracking-tight whitespace-nowrap">Budgets</span>
+        </button>
+
+        <button
+          type="button"
+          data-nav="history"
+          class="dock-btn min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-xl transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+        >
+          <i data-lucide="receipt" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+          <span class="text-[9.5px] sm:text-[10px] font-semibold tracking-tight whitespace-nowrap">History</span>
         </button>
 
         <!-- Center Floating One-Tap Quick Add Button -->
@@ -896,28 +1293,37 @@
             type="button"
             id="dockAddBtn"
             aria-label="Add new entry"
-            class="fab-btn -mt-7 w-14 h-14 rounded-2xl text-white shadow-fab flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
+            class="fab-btn -mt-7 w-12 h-12 sm:w-14 sm:h-14 rounded-2xl text-white shadow-fab flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
           >
-            <i data-lucide="plus" class="w-7 h-7 stroke-[2.5]"></i>
+            <i data-lucide="plus" class="w-6 h-6 sm:w-7 sm:h-7 stroke-[2.5]"></i>
           </button>
         </div>
-
-        <button
-          type="button"
-          data-nav="history"
-          class="dock-btn min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-xl transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
-        >
-          <i data-lucide="receipt" class="w-5 h-5"></i>
-          <span class="text-[10px] font-semibold tracking-tight">History</span>
-        </button>
 
         <button
           type="button"
           data-nav="goal"
           class="dock-btn min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-xl transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
         >
-          <i data-lucide="target" class="w-5 h-5"></i>
-          <span class="text-[10px] font-semibold tracking-tight">Goal</span>
+          <i data-lucide="target" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+          <span class="text-[9.5px] sm:text-[10px] font-semibold tracking-tight whitespace-nowrap">Goal</span>
+        </button>
+
+        <button
+          type="button"
+          data-nav="streak"
+          class="dock-btn min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-xl transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+        >
+          <i data-lucide="shield" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+          <span class="text-[8.5px] sm:text-[10px] font-semibold tracking-tight whitespace-nowrap">Emergency</span>
+        </button>
+
+        <button
+          type="button"
+          data-nav="share"
+          class="dock-btn min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-xl transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+        >
+          <i data-lucide="camera" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+          <span class="text-[9.5px] sm:text-[10px] font-semibold tracking-tight whitespace-nowrap">Share</span>
         </button>
       </div>
     </nav>
@@ -1286,23 +1692,44 @@
         </div>
 
         <form id="budgetForm" novalidate class="p-5 space-y-4">
-          <div class="p-3.5 rounded-2xl bg-indigo-50/70 border border-indigo-100">
-            <label for="overallBudgetInput" class="block text-xs font-bold text-indigo-900 mb-1.5">
-              Overall Monthly Spending Cap (₹) <span class="text-rose-600">*</span>
-            </label>
-            <div class="relative">
-              <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-indigo-600">₹</span>
-              <input
-                type="number"
-                id="overallBudgetInput"
-                inputmode="decimal"
-                min="0.01"
-                step="0.01"
-                autocomplete="off"
-                class="numeric-only w-full min-h-[44px] pl-8 pr-3 py-2 rounded-xl border border-indigo-200 bg-white font-mono text-sm font-bold text-slate-900 tabular-nums focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
-              />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="p-3.5 rounded-2xl bg-indigo-50/70 border border-indigo-100">
+              <label for="overallBudgetInput" class="block text-xs font-bold text-indigo-900 mb-1.5">
+                Overall Monthly Cap (₹) <span class="text-rose-600">*</span>
+              </label>
+              <div class="relative">
+                <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-indigo-600">₹</span>
+                <input
+                  type="number"
+                  id="overallBudgetInput"
+                  inputmode="decimal"
+                  min="0.01"
+                  step="0.01"
+                  autocomplete="off"
+                  class="numeric-only w-full min-h-[44px] pl-8 pr-3 py-2 rounded-xl border border-indigo-200 bg-white font-mono text-sm font-bold text-slate-900 tabular-nums focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+                />
+              </div>
+              <p id="errOverallBudget" role="alert" class="hidden mt-1.5 text-xs font-semibold text-rose-600"></p>
             </div>
-            <p id="errOverallBudget" role="alert" class="hidden mt-1.5 text-xs font-semibold text-rose-600"></p>
+
+            <div class="p-3.5 rounded-2xl bg-emerald-50/80 border border-emerald-200/80">
+              <label for="savingsBudgetInput" class="block text-xs font-bold text-emerald-900 mb-1.5">
+                Monthly Savings Target (₹) <span class="text-rose-600">*</span>
+              </label>
+              <div class="relative">
+                <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-emerald-600">₹</span>
+                <input
+                  type="number"
+                  id="savingsBudgetInput"
+                  inputmode="decimal"
+                  min="0.01"
+                  step="0.01"
+                  autocomplete="off"
+                  class="numeric-only w-full min-h-[44px] pl-8 pr-3 py-2 rounded-xl border border-emerald-200 bg-white font-mono text-sm font-bold text-slate-900 tabular-nums focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+                />
+              </div>
+              <p id="errSavingsBudget" role="alert" class="hidden mt-1.5 text-xs font-semibold text-rose-600"></p>
+            </div>
           </div>
 
           <div class="space-y-3" id="budgetCategoryInputs"></div>
@@ -1372,9 +1799,12 @@
         // CONSTANTS & CATEGORY METADATA
         // ============================================================
         const STORAGE_KEYS = {
+          initialized: 'moneywise_initialized_v1',
           transactions: 'moneywise_transactions_v1',
           goal: 'moneywise_goal_v1',
           budgets: 'moneywise_budgets_v1',
+          streak: 'moneywise_streak_v1',
+          share: 'moneywise_share_v1',
         };
 
         const CATEGORIES = [
@@ -1453,6 +1883,7 @@
 
         const DEFAULT_BUDGETS = {
           overall: 3000,
+          savingsTarget: 1500,
           categories: {
             'Food & Snacks': 800,
             Travel: 500,
@@ -1462,7 +1893,16 @@
           },
         };
 
+        const DEFAULT_STREAK = {
+          stepAmount: 200,
+          goalAmount: 1000,
+          bonusAmount: 200,
+          completedSteps: 3,
+        };
+
         const NUMERIC_BLOCK_MSG = 'Please enter numbers only (greater than 0).';
+        const ALPHA_BLOCK_MSG = 'Please enter letters only (no numbers or symbols).';
+        const PHONE_BLOCK_MSG = 'Enter digits only (10-digit mobile number).';
 
         // ============================================================
         // STATE
@@ -1473,8 +1913,13 @@
           goal: { ...DEFAULT_GOAL },
           budgets: {
             overall: DEFAULT_BUDGETS.overall,
+            savingsTarget: DEFAULT_BUDGETS.savingsTarget,
             categories: { ...DEFAULT_BUDGETS.categories },
           },
+          streak: { ...DEFAULT_STREAK },
+          shareRange: 'all',
+          shareRecipient: '',
+          sharePhone: '',
           entryType: 'out',
           editType: 'out',
           filters: {
@@ -1485,6 +1930,7 @@
             to: '',
           },
           lastGoalReached: false,
+          lastStreakWon: false,
         };
 
         let doughnutChart = null;
@@ -1797,6 +2243,131 @@
           };
         }
 
+        // Strict Alphabet-Only Guard (blocks digits & symbols in real time)
+        function sanitizeAlphaString(raw) {
+          return String(raw || '').replace(/[^A-Za-z\s]/g, '');
+        }
+
+        function attachStrictAlphaGuard(inputEl, errId) {
+          if (!inputEl || inputEl.dataset.alphaGuarded === 'true') return;
+          inputEl.dataset.alphaGuarded = 'true';
+
+          inputEl.onkeydown = function (e) {
+            const allowedControl = [
+              'Backspace',
+              'Delete',
+              'Tab',
+              'Escape',
+              'Enter',
+              'ArrowLeft',
+              'ArrowRight',
+              'Home',
+              'End',
+              ' ',
+            ];
+            if (allowedControl.includes(e.key) || e.ctrlKey || e.metaKey) return;
+            if (!/^[A-Za-z]$/.test(e.key)) {
+              e.preventDefault();
+              setFieldError(errId, inputEl, ALPHA_BLOCK_MSG);
+              triggerShake(inputEl);
+              return;
+            }
+            setFieldError(errId, inputEl, '');
+          };
+
+          inputEl.onpaste = function (e) {
+            const pasted = (e.clipboardData || window.clipboardData).getData('text') || '';
+            const cleaned = sanitizeAlphaString(pasted);
+            if (pasted !== cleaned) {
+              e.preventDefault();
+              setFieldError(errId, inputEl, ALPHA_BLOCK_MSG);
+              triggerShake(inputEl);
+              if (cleaned) {
+                const start = inputEl.selectionStart || 0;
+                const end = inputEl.selectionEnd || 0;
+                const next = inputEl.value.slice(0, start) + cleaned + inputEl.value.slice(end);
+                inputEl.value = next.slice(0, Number(inputEl.maxLength) > 0 ? inputEl.maxLength : 120);
+              }
+            } else {
+              setFieldError(errId, inputEl, '');
+            }
+          };
+
+          inputEl.oninput = function () {
+            const raw = inputEl.value;
+            const cleaned = sanitizeAlphaString(raw);
+            if (raw !== cleaned) {
+              inputEl.value = cleaned;
+              setFieldError(errId, inputEl, ALPHA_BLOCK_MSG);
+              triggerShake(inputEl);
+            } else {
+              setFieldError(errId, inputEl, '');
+            }
+          };
+        }
+
+        // Strict Phone Digits-Only Guard (max 10 integer digits)
+        function attachStrictPhoneGuard(inputEl, errId) {
+          if (!inputEl || inputEl.dataset.phoneGuarded === 'true') return;
+          inputEl.dataset.phoneGuarded = 'true';
+
+          inputEl.onkeydown = function (e) {
+            const allowedControl = [
+              'Backspace',
+              'Delete',
+              'Tab',
+              'Escape',
+              'Enter',
+              'ArrowLeft',
+              'ArrowRight',
+              'Home',
+              'End',
+            ];
+            if (allowedControl.includes(e.key) || e.ctrlKey || e.metaKey) return;
+            if (!/^[0-9]$/.test(e.key)) {
+              e.preventDefault();
+              setFieldError(errId, inputEl, PHONE_BLOCK_MSG);
+              triggerShake(inputEl);
+              return;
+            }
+            if (inputEl.value.length >= 10) {
+              const hasSel = (inputEl.selectionEnd || 0) > (inputEl.selectionStart || 0);
+              if (!hasSel) {
+                e.preventDefault();
+                setFieldError(errId, inputEl, 'Mobile number cannot exceed 10 digits.');
+                triggerShake(inputEl);
+              }
+              return;
+            }
+            setFieldError(errId, inputEl, '');
+          };
+
+          inputEl.onpaste = function (e) {
+            const pasted = (e.clipboardData || window.clipboardData).getData('text') || '';
+            const cleaned = pasted.replace(/\D/g, '').slice(0, 10);
+            if (pasted !== cleaned) {
+              e.preventDefault();
+              setFieldError(errId, inputEl, PHONE_BLOCK_MSG);
+              triggerShake(inputEl);
+              if (cleaned) inputEl.value = cleaned;
+            } else {
+              setFieldError(errId, inputEl, '');
+            }
+          };
+
+          inputEl.oninput = function () {
+            const raw = inputEl.value;
+            const cleaned = raw.replace(/\D/g, '').slice(0, 10);
+            if (raw !== cleaned) {
+              inputEl.value = cleaned;
+              setFieldError(errId, inputEl, PHONE_BLOCK_MSG);
+              triggerShake(inputEl);
+            } else {
+              setFieldError(errId, inputEl, '');
+            }
+          };
+        }
+
         // ============================================================
         // SAMPLE DATA & STORAGE
         // ============================================================
@@ -1809,7 +2380,7 @@
               type: 'in',
               category: 'Pocket Money',
               amount: 2500,
-              note: 'Monthly allowance from Mom & Dad',
+              note: 'Monthly allowance from Mom and Dad',
               createdAt: now - 14 * 86400000,
             },
             {
@@ -1818,7 +2389,7 @@
               type: 'out',
               category: 'Books',
               amount: 480,
-              note: 'Physics & Chemistry reference workbook',
+              note: 'Physics and Chemistry reference workbook',
               createdAt: now - 11 * 86400000,
             },
             {
@@ -1854,7 +2425,7 @@
               type: 'out',
               category: 'Food & Snacks',
               amount: 240,
-              note: 'Cold coffee & samosas with friends',
+              note: 'Cold coffee and samosas with friends',
               createdAt: now - 5 * 86400000,
             },
             {
@@ -1872,7 +2443,7 @@
               type: 'out',
               category: 'Food & Snacks',
               amount: 152,
-              note: 'Canteen masala dosa & chai',
+              note: 'Canteen masala dosa and chai',
               createdAt: now - 3 * 86400000,
             },
           ];
@@ -1890,9 +2461,29 @@
           );
         }
 
+        function isStorageAvailable() {
+          try {
+            const testKey = '__mw_storage_test__';
+            localStorage.setItem(testKey, '1');
+            localStorage.removeItem(testKey);
+            return true;
+          } catch (err) {
+            return false;
+          }
+        }
+
+        function markInitialized() {
+          try {
+            localStorage.setItem(STORAGE_KEYS.initialized, 'true');
+          } catch (err) {
+            // Ignored — individual save helpers surface storage errors
+          }
+        }
+
         function saveTransactions() {
           try {
             localStorage.setItem(STORAGE_KEYS.transactions, JSON.stringify(state.transactions));
+            markInitialized();
           } catch (err) {
             showToast('Could not save transactions in browser storage.', 'error');
           }
@@ -1901,6 +2492,7 @@
         function saveGoal() {
           try {
             localStorage.setItem(STORAGE_KEYS.goal, JSON.stringify(state.goal));
+            markInitialized();
           } catch (err) {
             showToast('Could not save goal in browser storage.', 'error');
           }
@@ -1909,54 +2501,110 @@
         function saveBudgets() {
           try {
             localStorage.setItem(STORAGE_KEYS.budgets, JSON.stringify(state.budgets));
+            markInitialized();
           } catch (err) {
             showToast('Could not save budgets in browser storage.', 'error');
           }
         }
 
-        function loadFromStorage() {
+        function saveShareSettings() {
           try {
-            const rawTx = localStorage.getItem(STORAGE_KEYS.transactions);
-            if (rawTx === null) {
-              state.transactions = buildSampleTransactions();
-              state.goal = { ...DEFAULT_GOAL };
-              state.budgets = {
-                overall: DEFAULT_BUDGETS.overall,
-                categories: { ...DEFAULT_BUDGETS.categories },
-              };
-              saveTransactions();
-              saveGoal();
-              saveBudgets();
-              return;
-            }
-            const parsed = JSON.parse(rawTx);
-            state.transactions = Array.isArray(parsed) ? parsed.filter(isValidStoredTx) : [];
+            localStorage.setItem(
+              STORAGE_KEYS.share,
+              JSON.stringify({
+                recipient: state.shareRecipient || '',
+                phone: state.sharePhone || '',
+                range: state.shareRange || 'all',
+              })
+            );
+            markInitialized();
           } catch (err) {
+            // Non-critical convenience preference
+          }
+        }
+
+        function cloneDefaultBudgets() {
+          return {
+            overall: DEFAULT_BUDGETS.overall,
+            savingsTarget: DEFAULT_BUDGETS.savingsTarget,
+            categories: { ...DEFAULT_BUDGETS.categories },
+          };
+        }
+
+        function loadFromStorage() {
+          if (!isStorageAvailable()) {
             state.transactions = buildSampleTransactions();
+            state.goal = { ...DEFAULT_GOAL };
+            state.budgets = cloneDefaultBudgets();
+            state.streak = { ...DEFAULT_STREAK };
+            showToast('Browser storage is blocked — changes may not stay after refresh.', 'error');
+            return;
           }
 
+          const rawInit = localStorage.getItem(STORAGE_KEYS.initialized);
+          const rawTx = localStorage.getItem(STORAGE_KEYS.transactions);
+          const rawGoal = localStorage.getItem(STORAGE_KEYS.goal);
+          const rawB = localStorage.getItem(STORAGE_KEYS.budgets);
+          const rawS = localStorage.getItem(STORAGE_KEYS.streak);
+          const rawShare = localStorage.getItem(STORAGE_KEYS.share);
+
+          const hasAnySavedKey =
+            rawTx !== null || rawGoal !== null || rawB !== null || rawS !== null || rawShare !== null;
+
+          // Seed sample data ONLY on a genuinely brand-new browser (never after user customizes or clears)
+          if (rawInit !== 'true' && !hasAnySavedKey) {
+            state.transactions = buildSampleTransactions();
+            state.goal = { ...DEFAULT_GOAL };
+            state.budgets = cloneDefaultBudgets();
+            state.streak = { ...DEFAULT_STREAK };
+            saveTransactions();
+            saveGoal();
+            saveBudgets();
+            saveStreak();
+            markInitialized();
+            return;
+          }
+
+          // Already initialized (or migrating existing saved data): never overwrite custom data with samples
+          markInitialized();
+
+          // 1. Transactions — missing/empty stays empty ([]), never resets to sample data
           try {
-            const rawGoal = localStorage.getItem(STORAGE_KEYS.goal);
-            if (rawGoal) {
+            if (rawTx !== null) {
+              const parsed = JSON.parse(rawTx);
+              state.transactions = Array.isArray(parsed) ? parsed.filter(isValidStoredTx) : [];
+            } else {
+              state.transactions = [];
+            }
+          } catch (err) {
+            state.transactions = [];
+          }
+
+          // 2. Savings Goal — always load user's saved goal independently
+          try {
+            if (rawGoal !== null) {
               const g = JSON.parse(rawGoal);
-              if (g && typeof g.name === 'string' && Number(g.targetAmount) > 0 && parseISODate(g.targetDate)) {
+              const parsedAmt = Number(g && g.targetAmount);
+              const savedName = g && typeof g.name === 'string' ? g.name.trim() : '';
+              if (g && savedName && Number.isFinite(parsedAmt) && parsedAmt > 0 && parseISODate(g.targetDate)) {
                 state.goal = {
-                  name: g.name.trim() || DEFAULT_GOAL.name,
-                  targetAmount: Number(g.targetAmount),
+                  name: savedName,
+                  targetAmount: parsedAmt,
                   targetDate: g.targetDate,
                 };
               } else {
                 state.goal = { ...DEFAULT_GOAL };
-                saveGoal();
               }
+            } else {
+              state.goal = { ...DEFAULT_GOAL };
             }
           } catch (err) {
             state.goal = { ...DEFAULT_GOAL };
           }
 
+          // 3. Monthly Budgets & Savings Target — load independently
           try {
-            const rawB = localStorage.getItem(STORAGE_KEYS.budgets);
-            if (rawB) {
+            if (rawB !== null) {
               const b = JSON.parse(rawB);
               const cats = {};
               for (const cat of SPENDING_CATEGORIES) {
@@ -1965,21 +2613,231 @@
               }
               state.budgets = {
                 overall: b && Number(b.overall) > 0 ? Number(b.overall) : DEFAULT_BUDGETS.overall,
+                savingsTarget:
+                  b && Number(b.savingsTarget) > 0
+                    ? Number(b.savingsTarget)
+                    : DEFAULT_BUDGETS.savingsTarget,
                 categories: cats,
               };
             } else {
-              state.budgets = {
-                overall: DEFAULT_BUDGETS.overall,
-                categories: { ...DEFAULT_BUDGETS.categories },
-              };
-              saveBudgets();
+              state.budgets = cloneDefaultBudgets();
             }
           } catch (err) {
-            state.budgets = {
-              overall: DEFAULT_BUDGETS.overall,
-              categories: { ...DEFAULT_BUDGETS.categories },
-            };
+            state.budgets = cloneDefaultBudgets();
           }
+
+          // 4. Emergency Savings — load independently
+          try {
+            if (rawS !== null) {
+              const s = JSON.parse(rawS);
+              const step = Number(s && s.stepAmount);
+              const goal = Number(s && s.goalAmount);
+              const bonus = Number(s && s.bonusAmount);
+              const steps = Number(s && s.completedSteps);
+              if (step > 0 && goal >= step && bonus >= 0) {
+                const maxSteps = Math.min(12, Math.max(1, Math.ceil(goal / step)));
+                state.streak = {
+                  stepAmount: step,
+                  goalAmount: goal,
+                  bonusAmount: bonus > 0 ? bonus : DEFAULT_STREAK.bonusAmount,
+                  completedSteps: Number.isFinite(steps)
+                    ? Math.max(0, Math.min(maxSteps, Math.round(steps)))
+                    : 0,
+                };
+              } else {
+                state.streak = { ...DEFAULT_STREAK };
+              }
+            } else {
+              state.streak = { ...DEFAULT_STREAK };
+            }
+          } catch (err) {
+            state.streak = { ...DEFAULT_STREAK };
+          }
+
+          // 5. History Screenshot & Share inputs — load independently
+          try {
+            if (rawShare !== null) {
+              const sh = JSON.parse(rawShare);
+              if (sh && typeof sh === 'object') {
+                state.shareRecipient = typeof sh.recipient === 'string' ? sh.recipient : '';
+                state.sharePhone = typeof sh.phone === 'string' ? sh.phone.replace(/\D+/g, '').slice(0, 10) : '';
+                state.shareRange = ['all', 'week', 'filtered'].includes(sh.range) ? sh.range : 'all';
+              }
+            }
+          } catch (err) {
+            // Keep default empty share fields
+          }
+        }
+
+        function saveStreak() {
+          try {
+            localStorage.setItem(STORAGE_KEYS.streak, JSON.stringify(state.streak));
+            markInitialized();
+          } catch (err) {
+            showToast('Could not save emergency savings in browser storage.', 'error');
+          }
+        }
+
+        function getStreakTotalSteps() {
+          return Math.min(12, Math.max(1, Math.ceil(state.streak.goalAmount / state.streak.stepAmount)));
+        }
+
+        function renderStreak(animateSequence = false) {
+          const { stepAmount, goalAmount, bonusAmount, completedSteps } = state.streak;
+          const totalSteps = getStreakTotalSteps();
+          const safeDone = Math.max(0, Math.min(totalSteps, completedSteps));
+          const saved = Math.min(goalAmount, safeDone * stepAmount);
+          const pct = goalAmount > 0 ? Math.min(100, Math.round((saved / goalAmount) * 100)) : 0;
+          const won = safeDone >= totalSteps;
+          const totalValue = goalAmount + bonusAmount;
+
+          $('streakSubtitle').textContent = `Set aside ${formatINR(stepAmount)} a month up to ${formatINR(goalAmount)} for emergencies and unlock ${formatINR(bonusAmount)} extra from parents · Tracked separately from daily expenses.`;
+          $('heroStreakBadge').textContent = won
+            ? `Emergency Won! (+${formatINR(bonusAmount)})`
+            : `Emergency Savings (${safeDone}/${totalSteps})`;
+
+          $('streakSavedStat').textContent = formatINR(saved);
+          $('streakOfGoalStat').textContent = `of ${formatINR(goalAmount)} goal`;
+          $('streakStepsStat').textContent = `${safeDone} / ${totalSteps}`;
+          $('streakPctStat').textContent = won ? '100% complete!' : `${pct}% complete`;
+          $('streakBonusStat').textContent = `+${formatINR(bonusAmount)}`;
+          $('streakBonusStateStat').textContent = won ? 'Bonus unlocked!' : 'Locked until goal';
+          $('streakBonusStateStat').className = `text-[11px] font-semibold mt-0.5 ${won ? 'text-emerald-700' : 'text-slate-500'}`;
+          $('streakStageChip').textContent = won
+            ? `Bonus Unlocked · ${formatINR(totalValue)}`
+            : `${totalSteps - safeDone} ${totalSteps - safeDone === 1 ? 'step' : 'steps'} left`;
+
+          // Render Ascending Staircase Bars
+          const barsEl = $('streakBarsContainer');
+          const barsHtml = [];
+          for (let i = 1; i <= totalSteps; i++) {
+            const isFinal = i === totalSteps;
+            const isDone = i <= safeDone;
+            const isActiveClimber = safeDone === 0 ? false : i === safeDone;
+            const stepValue = Math.min(goalAmount, i * stepAmount);
+            // Smooth linear ascending height from 26% (low bar) to 100% (high trophy bar)
+            const heightPct = totalSteps === 1 ? 100 : Math.round(26 + ((i - 1) / (totalSteps - 1)) * 74);
+
+            const fillGradient = isFinal && won
+              ? 'bg-gradient-to-t from-emerald-500 via-teal-400 to-amber-300 trophy-bar-won'
+              : isDone
+                ? 'bg-gradient-to-t from-indigo-600 via-cyan-500 to-emerald-400 streak-bar-glow'
+                : 'bg-white/10';
+
+            const climberHTML = isActiveClimber
+              ? `
+                <div
+                  class="climber-beacon absolute -top-11 left-1/2 z-20 flex flex-col items-center pointer-events-none"
+                  aria-hidden="true"
+                >
+                  <span class="w-8 h-8 rounded-full ${
+                    won
+                      ? 'bg-amber-400 text-slate-950 ring-2 ring-white'
+                      : 'bg-gradient-to-br from-cyan-400 to-indigo-600 text-white ring-2 ring-white/90'
+                  } shadow-lg flex items-center justify-center">
+                    <i data-lucide="${won ? 'trophy' : 'flame'}" class="w-4 h-4"></i>
+                  </span>
+                </div>`
+              : '';
+
+            const bonusTopChip = isFinal
+              ? `<span class="text-[10px] font-bold ${
+                  won ? 'text-amber-300' : 'text-emerald-300'
+                } whitespace-nowrap mb-0.5">+${formatINR(bonusAmount)}</span>`
+              : '';
+
+            barsHtml.push(`
+              <button
+                type="button"
+                data-streak-step="${i}"
+                title="Jump to Month ${i} (${formatINR(stepValue)})"
+                class="group relative flex-1 min-w-[48px] h-full flex flex-col items-center justify-end focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 rounded-xl"
+              >
+                <div class="relative w-full flex flex-col items-center justify-end" style="height: ${heightPct}%;">
+                  ${climberHTML}
+                  <div class="flex flex-col items-center mb-1.5 leading-none">
+                    ${bonusTopChip}
+                    <span class="font-mono text-[11px] sm:text-xs font-bold tabular-nums ${
+                      isDone ? 'text-white' : 'text-slate-400 group-hover:text-white'
+                    }">
+                      ${formatINR(stepValue)}
+                    </span>
+                  </div>
+                  <div class="relative w-full flex-1 rounded-t-2xl rounded-b-sm bg-white/10 border ${
+                    isDone ? 'border-cyan-300/45' : 'border-white/10 group-hover:border-white/30'
+                  } overflow-hidden transition-colors">
+                    <div
+                      data-bar-idx="${i}"
+                      class="streak-bar-fill w-full h-full rounded-t-2xl ${fillGradient} ${
+                        animateSequence && isDone ? 'unlit' : isDone ? 'lit' : 'unlit'
+                      }"
+                    ></div>
+                  </div>
+                </div>
+                <span class="mt-2 text-[11px] font-semibold tabular-nums ${
+                  isDone ? 'text-cyan-200' : 'text-slate-400 group-hover:text-slate-200'
+                }">M${i}</span>
+              </button>
+            `);
+          }
+          barsEl.innerHTML = barsHtml.join('');
+
+          // Trigger staggered low-bar → high-bar stepwise climb animation!
+          if (animateSequence && safeDone > 0) {
+            const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const fills = barsEl.querySelectorAll('.streak-bar-fill');
+            fills.forEach((fill) => {
+              const idx = Number(fill.dataset.barIdx);
+              if (idx <= safeDone) {
+                const delay = reduceMotion ? 0 : (idx - 1) * 140 + 40;
+                setTimeout(() => {
+                  fill.classList.remove('unlit');
+                  fill.classList.add('lit');
+                }, delay);
+              }
+            });
+          }
+
+          // Banner copy + button states
+          const remainingAmt = Math.max(0, goalAmount - saved);
+          if (won) {
+            $('streakBannerIconWrap').className = 'w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0';
+            $('streakBannerIconWrap').innerHTML = '<i data-lucide="trophy" class="w-5 h-5"></i>';
+            $('streakBannerTitle').textContent = `Emergency Savings Complete!`;
+            $('streakBannerDesc').textContent = `${formatINR(goalAmount)} saved + ${formatINR(bonusAmount)} extra from parents = ${formatINR(totalValue)} total emergency fund ready.`;
+            $('streakAddStepBtn').disabled = true;
+            $('streakAddStepBtn').classList.add('opacity-55', 'cursor-not-allowed');
+            $('streakAddStepLabel').textContent = 'Bonus Unlocked!';
+          } else if (safeDone === 0) {
+            $('streakBannerIconWrap').className = 'w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0';
+            $('streakBannerIconWrap').innerHTML = '<i data-lucide="shield" class="w-5 h-5"></i>';
+            $('streakBannerTitle').textContent = `Ready to build your ${formatINR(goalAmount)} emergency fund?`;
+            $('streakBannerDesc').textContent = `Set aside ${formatINR(stepAmount)} each month to unlock +${formatINR(bonusAmount)} extra from parents for emergencies.`;
+            $('streakAddStepBtn').disabled = false;
+            $('streakAddStepBtn').classList.remove('opacity-55', 'cursor-not-allowed');
+            $('streakAddStepLabel').textContent = `Add ${formatINR(stepAmount)} (Step 1)`;
+          } else {
+            const stepsLeft = totalSteps - safeDone;
+            $('streakBannerIconWrap').className = 'w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0';
+            $('streakBannerIconWrap').innerHTML = '<i data-lucide="trending-up" class="w-5 h-5"></i>';
+            $('streakBannerTitle').textContent = `${stepsLeft} ${stepsLeft === 1 ? 'more step' : 'more steps'} to unlock +${formatINR(bonusAmount)} bonus!`;
+            $('streakBannerDesc').textContent = `${formatINR(remainingAmt)} left to reach your ${formatINR(goalAmount)} emergency fund.`;
+            $('streakAddStepBtn').disabled = false;
+            $('streakAddStepBtn').classList.remove('opacity-55', 'cursor-not-allowed');
+            $('streakAddStepLabel').textContent = `Add ${formatINR(stepAmount)} (Next Step)`;
+          }
+
+          $('streakUndoStepBtn').disabled = safeDone <= 0;
+          $('streakUndoStepBtn').classList.toggle('opacity-50', safeDone <= 0);
+          $('streakUndoStepBtn').classList.toggle('cursor-not-allowed', safeDone <= 0);
+          $('streakResetBtn').disabled = safeDone <= 0;
+          $('streakResetBtn').classList.toggle('opacity-50', safeDone <= 0);
+          $('streakResetBtn').classList.toggle('cursor-not-allowed', safeDone <= 0);
+
+          if (won && !state.lastStreakWon) {
+            fireConfetti();
+          }
+          state.lastStreakWon = won;
         }
 
         // ============================================================
@@ -2017,6 +2875,8 @@
 
           if (note && note.length > 120) {
             errors.note = 'Note must be 120 characters or fewer.';
+          } else if (note && !/^[A-Za-z\s]+$/.test(note)) {
+            errors.note = ALPHA_BLOCK_MSG;
           }
 
           return {
@@ -2039,6 +2899,8 @@
 
           if (!trimmedName) {
             errors.name = 'Enter a goal name.';
+          } else if (!/^[A-Za-z\s]+$/.test(trimmedName)) {
+            errors.name = ALPHA_BLOCK_MSG;
           } else if (trimmedName.length > 40) {
             errors.name = 'Goal name must be 40 characters or fewer.';
           }
@@ -2087,6 +2949,7 @@
           let countIn = 0;
           let countOut = 0;
           let monthSpent = 0;
+          let monthReceived = 0;
 
           const spendingAll = {};
           const spendingMonth = {};
@@ -2099,6 +2962,9 @@
             if (tx.type === 'in') {
               totalIn += amt;
               countIn += 1;
+              if (tx.date.startsWith(monthPrefix)) {
+                monthReceived += amt;
+              }
             } else {
               totalOut += amt;
               countOut += 1;
@@ -2110,6 +2976,10 @@
               }
             }
           }
+
+          const monthSaved = Math.max(0, Math.round((monthReceived - monthSpent) * 100) / 100);
+          const savingsTarget = Number(state.budgets.savingsTarget) || DEFAULT_BUDGETS.savingsTarget;
+          const savingsTargetPct = savingsTarget > 0 ? Math.min(100, Math.round((monthSaved / savingsTarget) * 1000) / 10) : 0;
 
           const balance = Math.round((totalIn - totalOut) * 100) / 100;
           const savingsRate = totalIn > 0 ? Math.max(0, Math.round(((totalIn - totalOut) / totalIn) * 1000) / 10) : 0;
@@ -2204,6 +3074,10 @@
             savingsRate,
             catBreakdown,
             monthSpent,
+            monthReceived,
+            monthSaved,
+            savingsTarget,
+            savingsTargetPct,
             overallLimit,
             overallPct,
             overallState,
@@ -2311,10 +3185,48 @@
             m.balance < 0
               ? 'Spending exceeds money received'
               : m.totalIn > 0
-                ? `Savings rate: ${m.savingsRate.toFixed(m.savingsRate % 1 === 0 ? 0 : 1)}% · ${m.noSpendStreak}-day no-spend streak`
+                ? `Savings rate: ${m.savingsRate.toFixed(m.savingsRate % 1 === 0 ? 0 : 1)}% of money received`
                 : 'Tap + Add below to start tracking';
           $('kpiReceivedSub').textContent = `${m.countIn} ${m.countIn === 1 ? 'inflow' : 'inflows'}`;
           $('kpiSpentSub').textContent = `${m.countOut} ${m.countOut === 1 ? 'expense' : 'expenses'}`;
+
+          // Highlighted No-Spend Streak Spotlight in Hero
+          const heroSpot = $('heroNoSpendSpotlight');
+          const heroIconWrap = $('heroNoSpendIconWrap');
+          const heroDays = $('heroNoSpendDays');
+          const heroTag = $('heroNoSpendTag');
+          const heroSub = $('heroNoSpendSub');
+          const daysLabel = `${m.noSpendStreak} ${m.noSpendStreak === 1 ? 'day' : 'days'}`;
+          heroDays.textContent = daysLabel;
+
+          if (m.noSpendStreak >= 3) {
+            heroSpot.className = 'mt-2 inline-flex items-center gap-3 rounded-2xl px-3.5 py-2.5 border border-amber-300/60 bg-gradient-to-r from-amber-500/30 via-orange-500/25 to-rose-500/25 backdrop-blur-md nospend-glow-active transition-all';
+            heroIconWrap.className = 'w-9 h-9 rounded-xl bg-gradient-to-br from-amber-300 via-amber-400 to-orange-500 text-slate-950 flex items-center justify-center shrink-0 shadow-md';
+            heroIconWrap.innerHTML = '<i data-lucide="flame" class="w-4 h-4 nospend-flame-active"></i>';
+            heroDays.className = 'font-mono text-base sm:text-lg font-extrabold text-amber-200 tabular-nums';
+            heroTag.textContent = 'Hot Streak';
+            heroTag.className = 'px-1.5 py-0.5 rounded-md bg-amber-300 text-slate-950 text-[10px] font-extrabold uppercase tracking-wider whitespace-nowrap';
+            heroSub.textContent = 'No-Spend Streak · Streak 3+ badge unlocked';
+            heroSub.className = 'text-[11px] font-semibold text-amber-100 mt-0.5';
+          } else if (m.noSpendStreak >= 1) {
+            heroSpot.className = 'mt-2 inline-flex items-center gap-3 rounded-2xl px-3.5 py-2.5 border border-amber-300/45 bg-gradient-to-r from-amber-500/20 via-orange-500/15 to-white/10 backdrop-blur-md nospend-glow-active transition-all';
+            heroIconWrap.className = 'w-9 h-9 rounded-xl bg-gradient-to-br from-amber-300 to-orange-400 text-slate-950 flex items-center justify-center shrink-0 shadow-md';
+            heroIconWrap.innerHTML = '<i data-lucide="flame" class="w-4 h-4 nospend-flame-active"></i>';
+            heroDays.className = 'font-mono text-base sm:text-lg font-extrabold text-amber-100 tabular-nums';
+            heroTag.textContent = 'Active';
+            heroTag.className = 'px-1.5 py-0.5 rounded-md bg-amber-300/90 text-slate-950 text-[10px] font-extrabold uppercase tracking-wider whitespace-nowrap';
+            heroSub.textContent = `No-Spend Streak · ${3 - m.noSpendStreak} more day${3 - m.noSpendStreak === 1 ? '' : 's'} to badge`;
+            heroSub.className = 'text-[11px] font-semibold text-amber-100/90 mt-0.5';
+          } else {
+            heroSpot.className = 'mt-2 inline-flex items-center gap-3 rounded-2xl px-3.5 py-2.5 border border-white/20 bg-white/10 backdrop-blur-md transition-all';
+            heroIconWrap.className = 'w-9 h-9 rounded-xl bg-white/15 text-slate-200 flex items-center justify-center shrink-0';
+            heroIconWrap.innerHTML = '<i data-lucide="flame" class="w-4 h-4 opacity-70"></i>';
+            heroDays.className = 'font-mono text-base sm:text-lg font-extrabold text-white/85 tabular-nums';
+            heroTag.textContent = state.transactions.length === 0 ? 'Start' : 'Reset';
+            heroTag.className = 'px-1.5 py-0.5 rounded-md bg-white/20 text-white/90 text-[10px] font-extrabold uppercase tracking-wider whitespace-nowrap';
+            heroSub.textContent = state.transactions.length === 0 ? 'No-Spend Streak · Add your first entry' : 'No-Spend Streak · Spent today';
+            heroSub.className = 'text-[11px] font-medium text-slate-300 mt-0.5';
+          }
         }
 
         function renderAlerts(m) {
@@ -2353,28 +3265,57 @@
             }
           }
 
-          // Monthly limit + Streak + Category Budget Warning
+          // Monthly limit + Streak + Category Budget Warning (Highlighted Dynamic Gradient Card)
+          const bonusCard = $('alertBonusCard');
           const st = getStatusStyle(m.overallState);
           $('monthlyLimitText').textContent = `${formatINR(m.monthSpent)} / ${formatINR(m.overallLimit)}`;
           $('monthlyLimitStatus').textContent = st.label;
-          $('monthlyLimitStatus').className = `font-semibold whitespace-nowrap ${st.text}`;
+          $('monthlyLimitStatus').className = 'font-bold text-white whitespace-nowrap';
           $('monthlyLimitBar').style.width = `${Math.min(100, m.overallPct)}%`;
-          $('monthlyLimitBar').className = `progress-fill h-full rounded-full ${st.bar}`;
-          $('alertBonusLabel').className = `text-xs font-semibold ${st.text}`;
-          $('alertBonusIconWrap').className = `w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
-            m.overallState === 'over'
-              ? 'bg-rose-50 text-rose-600'
-              : m.overallState === 'warn'
-                ? 'bg-amber-50 text-amber-600'
-                : 'bg-emerald-50 text-emerald-600'
-          }`;
+          $('monthlyLimitBar').className = 'progress-fill h-full rounded-full bg-white';
+          $('alertBonusLabel').className = 'text-xs font-bold tracking-wide text-white/90';
+          $('alertBonusIconWrap').className = 'w-9 h-9 rounded-xl bg-white/20 backdrop-blur-sm text-white flex items-center justify-center shrink-0';
 
-          $('streakText').textContent =
-            state.transactions.length === 0
-              ? 'No-spend streak: 0 days.'
-              : m.noSpendStreak === 0
-                ? 'No-spend streak: 0 days (spent today).'
-                : `No-spend streak: ${m.noSpendStreak} ${m.noSpendStreak === 1 ? 'day' : 'days'} strong.`;
+          if (m.overallState === 'over') {
+            bonusCard.className = 'relative overflow-hidden rounded-3xl p-5 flex flex-col gap-3 text-white bg-gradient-to-br from-rose-600 via-red-600 to-rose-800 shadow-lg shadow-rose-600/25 hover:-translate-y-1 transition-transform budget-over-pulse';
+          } else if (m.overallState === 'warn') {
+            bonusCard.className = 'relative overflow-hidden rounded-3xl p-5 flex flex-col gap-3 text-white bg-gradient-to-br from-amber-500 via-orange-500 to-orange-600 shadow-lg shadow-orange-500/25 hover:-translate-y-1 transition-transform';
+          } else {
+            bonusCard.className = 'relative overflow-hidden rounded-3xl p-5 flex flex-col gap-3 text-white bg-gradient-to-br from-emerald-600 via-teal-600 to-cyan-700 shadow-lg shadow-emerald-600/25 hover:-translate-y-1 transition-transform';
+          }
+
+          const noSpendCallout = $('noSpendCallout');
+          const noSpendIconWrap = $('noSpendIconWrap');
+          const noSpendBadge = $('noSpendBadge');
+          const noSpendCount = $('noSpendCount');
+          const streakDayStr = `${m.noSpendStreak} ${m.noSpendStreak === 1 ? 'day' : 'days'}`;
+          noSpendCount.textContent = streakDayStr;
+
+          if (m.noSpendStreak >= 3) {
+            noSpendCallout.className = 'mt-2.5 rounded-2xl p-3 border border-amber-200/80 bg-gradient-to-r from-amber-400/40 via-orange-500/35 to-rose-400/20 backdrop-blur-sm flex items-center gap-3 shadow-md nospend-glow-active transition-all';
+            noSpendIconWrap.className = 'w-10 h-10 rounded-xl bg-amber-300 text-slate-950 flex items-center justify-center shrink-0 shadow-md';
+            noSpendIconWrap.innerHTML = '<i data-lucide="flame" class="w-5 h-5 nospend-flame-active"></i>';
+            noSpendBadge.textContent = 'Hot';
+            noSpendBadge.className = 'px-1.5 py-0.5 rounded-md bg-amber-300 text-slate-950 text-[10px] font-extrabold uppercase tracking-wider whitespace-nowrap';
+            $('streakText').textContent = `Strong run! Keep spending at ₹0 today.`;
+          } else if (m.noSpendStreak >= 1) {
+            noSpendCallout.className = 'mt-2.5 rounded-2xl p-3 border border-amber-200/60 bg-gradient-to-r from-amber-400/30 via-orange-400/25 to-white/15 backdrop-blur-sm flex items-center gap-3 shadow-inner transition-all';
+            noSpendIconWrap.className = 'w-10 h-10 rounded-xl bg-amber-300/95 text-slate-950 flex items-center justify-center shrink-0 shadow-md';
+            noSpendIconWrap.innerHTML = '<i data-lucide="flame" class="w-5 h-5 nospend-flame-active"></i>';
+            noSpendBadge.textContent = 'Active';
+            noSpendBadge.className = 'px-1.5 py-0.5 rounded-md bg-amber-300/90 text-slate-950 text-[10px] font-extrabold uppercase tracking-wider whitespace-nowrap';
+            $('streakText').textContent = `${3 - m.noSpendStreak} more day${3 - m.noSpendStreak === 1 ? '' : 's'} to earn the streak badge.`;
+          } else {
+            noSpendCallout.className = 'mt-2.5 rounded-2xl p-3 border border-white/25 bg-white/15 backdrop-blur-sm flex items-center gap-3 transition-all';
+            noSpendIconWrap.className = 'w-10 h-10 rounded-xl bg-white/20 text-white flex items-center justify-center shrink-0';
+            noSpendIconWrap.innerHTML = '<i data-lucide="flame" class="w-5 h-5 opacity-80"></i>';
+            noSpendBadge.textContent = state.transactions.length === 0 ? 'Start' : 'Reset';
+            noSpendBadge.className = 'px-1.5 py-0.5 rounded-md bg-white/25 text-white text-[10px] font-extrabold uppercase tracking-wider whitespace-nowrap';
+            $('streakText').textContent =
+              state.transactions.length === 0
+                ? 'Start your streak with a ₹0 spend day.'
+                : 'Spent today — fresh streak starts tomorrow.';
+          }
 
           const watchEl = $('budgetWatchNote');
           if (m.overCount > 0 || m.warnCount > 0) {
@@ -2382,7 +3323,7 @@
             if (m.overCount > 0) parts.push(`${m.overCount} over`);
             if (m.warnCount > 0) parts.push(`${m.warnCount} near limit`);
             watchEl.textContent = `Category budgets: ${parts.join(', ')}.`;
-            watchEl.className = `text-xs font-semibold ${m.overCount > 0 ? 'text-rose-600' : 'text-amber-600'}`;
+            watchEl.className = 'text-xs font-bold text-amber-100';
             watchEl.classList.remove('hidden');
           } else {
             watchEl.classList.add('hidden');
@@ -2393,7 +3334,7 @@
             .map(
               (b) => `
               <span title="${escapeHtml(b.label + ' — ' + b.hint)}" class="inline-flex items-center gap-1 text-[11px] ${
-                b.earned ? 'text-indigo-700 font-semibold' : 'text-slate-400 font-medium'
+                b.earned ? 'text-white font-bold' : 'text-white/50 font-medium'
               } whitespace-nowrap">
                 <i data-lucide="${b.icon}" class="w-3.5 h-3.5 shrink-0"></i>
                 <span>${escapeHtml(b.label)}</span>
@@ -2403,7 +3344,7 @@
         }
 
         function renderBudgets(m) {
-          $('budgetMonthSubtitle').textContent = `Spending limits for ${formatMonthName()}`;
+          $('budgetMonthSubtitle').textContent = `Spending limits & savings target for ${formatMonthName()}`;
 
           const st = getStatusStyle(m.overallState);
           $('bdgOverallSpent').textContent = formatINR(m.monthSpent);
@@ -2421,17 +3362,36 @@
           const card = $('overallBudgetCard');
           card.classList.toggle('budget-over-pulse', m.overallState === 'over');
 
-          // Full Budgets view grid
+          // Dedicated Monthly Savings Target Column
+          const savHit = m.monthSaved >= m.savingsTarget;
+          $('bdgSavingsActual').textContent = formatINR(m.monthSaved);
+          $('bdgSavingsTarget').textContent = formatINR(m.savingsTarget);
+          $('bdgSavingsPct').textContent = `${Math.round(m.savingsTargetPct)}%`;
+          $('bdgSavingsBar').style.width = `${Math.min(100, m.savingsTargetPct)}%`;
+          $('bdgSavingsBar').className = savHit
+            ? 'progress-fill h-full rounded-full bg-gradient-to-r from-emerald-500 via-teal-400 to-cyan-400'
+            : 'progress-fill h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-500';
+          $('bdgSavingsStatus').textContent = savHit ? 'Target hit!' : 'In progress';
+          $('bdgSavingsStatus').className = `text-sm font-bold whitespace-nowrap ${savHit ? 'text-emerald-700' : 'text-teal-700'}`;
+          $('bdgSavingsRemaining').textContent = savHit
+            ? `Awesome! +${formatINR(m.monthSaved - m.savingsTarget)} above target`
+            : `${formatINR(m.savingsTarget - m.monthSaved)} more to reach target`;
+
+          // Full Budgets view grid (center trailing orphan card like "Other" cleanly on last row)
+          const totalBdg = m.categoryBudgets.length;
           $('categoryBudgetsGrid').innerHTML = m.categoryBudgets
-            .map((b) => {
+            .map((b, idx) => {
               const bs = getStatusStyle(b.stateLevel);
               const meta = CATEGORY_META[b.category];
               const remText =
                 b.remaining < 0
                   ? `${formatINR(Math.abs(b.remaining))} over limit`
                   : `${formatINR(b.remaining)} left`;
+              const orphanCenter = idx === totalBdg - 1 && totalBdg % 2 === 1
+                ? 'md:col-span-2 md:w-[calc(50%-0.5rem)] md:mx-auto'
+                : '';
               return `
-                <article class="glass-card rounded-2xl p-5 space-y-3.5 border ${bs.border} ${bs.pulse} hover:-translate-y-0.5 transition-transform">
+                <article class="glass-card rounded-2xl p-5 space-y-3.5 border ${bs.border} ${bs.pulse} ${orphanCenter} hover:-translate-y-0.5 transition-transform">
                   <div class="flex items-center justify-between gap-3">
                     <div class="flex items-center gap-3 min-w-0">
                       <span class="w-10 h-10 rounded-xl ${meta.bg} ${meta.text} flex items-center justify-center shrink-0">
@@ -2531,10 +3491,14 @@
           // Full Badges Gallery
           const earnedCount = m.badges.filter((b) => b.earned).length;
           $('badgeCountLabel').textContent = `${earnedCount} of ${m.badges.length} unlocked`;
+          const totalBadges = m.badges.length;
           $('badgesGallery').innerHTML = m.badges
-            .map(
-              (b) => `
-              <div class="rounded-2xl p-4 border text-center flex flex-col items-center gap-2 transition-all ${
+            .map((b, idx) => {
+              const orphanCenter = idx === totalBadges - 1 && totalBadges % 2 === 1
+                ? 'sm:col-span-2 sm:w-[calc(50%-0.375rem)] sm:mx-auto lg:col-span-1 lg:w-auto lg:mx-0'
+                : '';
+              return `
+              <div class="rounded-2xl p-4 border text-center flex flex-col items-center gap-2 transition-all ${orphanCenter} ${
                 b.earned
                   ? 'bg-gradient-to-b from-indigo-50/90 to-white border-indigo-200 shadow-sm'
                   : 'bg-slate-50/80 border-slate-200/70 opacity-65'
@@ -2549,8 +3513,8 @@
                 <span class="text-[10px] font-bold ${b.earned ? 'text-emerald-700' : 'text-slate-400'}">
                   ${b.earned ? 'Unlocked' : 'Locked'}
                 </span>
-              </div>`
-            )
+              </div>`;
+            })
             .join('');
 
           // Trigger confetti only when transitioning to achieved!
@@ -2786,34 +3750,211 @@
           document.querySelectorAll('.dock-btn').forEach((btn) => {
             const active = btn.dataset.nav === state.activeView;
             btn.className = `dock-btn min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-xl transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
-              active ? 'text-indigo-700 bg-indigo-50/90 scale-[1.03]' : 'text-slate-500 hover:text-slate-900'
-            }`;
-          });
-
-          document.querySelectorAll('.header-nav-link').forEach((btn) => {
-            const active = btn.dataset.nav === state.activeView;
-            btn.className = `header-nav-link transition-colors whitespace-nowrap shrink-0 ${
-              active ? 'text-indigo-700 font-bold' : 'text-slate-600 hover:text-slate-900 font-medium'
+              active ? 'text-indigo-700 bg-indigo-50/95 scale-[1.03]' : 'text-slate-500 hover:text-slate-900'
             }`;
           });
         }
 
-        function renderAll() {
+        function getShareTransactions() {
+          const today = getTodayISO();
+          const weekStart = getDaysAgoISO(6);
+          if (state.shareRange === 'week') {
+            return getSortedTransactions(state.transactions).filter(
+              (tx) => tx.date >= weekStart && tx.date <= today
+            );
+          }
+          if (state.shareRange === 'filtered') {
+            return getFilteredTransactions();
+          }
+          return getSortedTransactions(state.transactions);
+        }
+
+        function syncShareRangeButtons() {
+          document.querySelectorAll('.share-range-btn').forEach((btn) => {
+            const active = btn.dataset.shareRange === state.shareRange;
+            btn.className = `share-range-btn min-h-[38px] px-2 rounded-lg text-xs font-semibold transition-all whitespace-nowrap ${
+              active ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+            }`;
+          });
+        }
+
+        function drawHistoryScreenshot() {
+          const canvas = $('historyShotCanvas');
+          if (!canvas) return;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) return;
+
+          const list = getShareTransactions();
+          const maxRows = 12;
+          const visibleRows = list.slice(0, maxRows);
+          const extraCount = Math.max(0, list.length - maxRows);
+
+          const W = 760;
+          const rowH = 54;
+          const headerH = 195;
+          const rowsTotalH = Math.max(96, visibleRows.length * rowH) + (extraCount > 0 ? 34 : 0);
+          const footerH = 74;
+          const H = headerH + 64 + rowsTotalH + footerH;
+
+          canvas.width = W;
+          canvas.height = H;
+
+          // Clean white canvas
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, W, H);
+
+          // Rich dark aurora header banner
+          const grad = ctx.createLinearGradient(0, 0, W, headerH);
+          grad.addColorStop(0, '#0f172a');
+          grad.addColorStop(0.55, '#312e81');
+          grad.addColorStop(1, '#0e7490');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, W, headerH);
+
+          // Title & timestamp
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 28px "Plus Jakarta Sans", system-ui, sans-serif';
+          ctx.fillText('MoneyWise History Snapshot', 34, 52);
+
+          const recipient = ($('shareRecipientInput').value || '').trim();
+          const phoneDigits = ($('sharePhoneInput').value || '').replace(/\D/g, '');
+          const phoneLabel = phoneDigits.length === 10
+            ? `+91 ${phoneDigits.slice(0, 5)} ${phoneDigits.slice(5)}`
+            : 'No number entered yet';
+          const rangeText =
+            state.shareRange === 'week'
+              ? 'This Week (Last 7 Days)'
+              : state.shareRange === 'filtered'
+                ? 'Filtered History View'
+                : 'All Time History';
+
+          ctx.fillStyle = '#cbd5e1';
+          ctx.font = '500 14px "Plus Jakarta Sans", system-ui, sans-serif';
+          ctx.fillText(`${formatLongToday()}  ·  ${rangeText}`, 34, 78);
+          ctx.fillText(
+            recipient ? `To: ${recipient} (${phoneLabel})` : `To: ${phoneLabel}`,
+            34,
+            100
+          );
+
+          // Totals strip inside header
+          const totIn = list.reduce((a, t) => a + (t.type === 'in' ? t.amount : 0), 0);
+          const totOut = list.reduce((a, t) => a + (t.type === 'out' ? t.amount : 0), 0);
+          const bal = totIn - totOut;
+
+          const boxes = [
+            { label: 'TOTAL RECEIVED', val: formatINR(totIn), color: '#6ee7b7', x: 34 },
+            { label: 'TOTAL SPENT', val: formatINR(totOut), color: '#fda4af', x: 274 },
+            { label: 'NET BALANCE', val: formatINR(bal), color: '#ffffff', x: 514 },
+          ];
+          for (const b of boxes) {
+            ctx.fillStyle = 'rgba(255,255,255,0.12)';
+            ctx.beginPath();
+            ctx.roundRect(b.x, 120, 212, 58, 12);
+            ctx.fill();
+            ctx.fillStyle = '#cbd5e1';
+            ctx.font = '600 11px "Plus Jakarta Sans", system-ui, sans-serif';
+            ctx.fillText(b.label, b.x + 14, 140);
+            ctx.fillStyle = b.color;
+            ctx.font = 'bold 20px "JetBrains Mono", monospace';
+            ctx.fillText(b.val, b.x + 14, 166);
+          }
+
+          // Column header
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillRect(0, headerH, W, 44);
+          ctx.fillStyle = '#64748b';
+          ctx.font = '700 11px "Plus Jakarta Sans", system-ui, sans-serif';
+          ctx.fillText('ENTRY / CATEGORY', 34, headerH + 27);
+          ctx.fillText('DATE', 460, headerH + 27);
+          ctx.textAlign = 'right';
+          ctx.fillText('AMOUNT', W - 34, headerH + 27);
+          ctx.textAlign = 'left';
+
+          // Rows
+          let y = headerH + 54;
+          if (visibleRows.length === 0) {
+            ctx.fillStyle = '#64748b';
+            ctx.font = '600 16px "Plus Jakarta Sans", system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('No transactions in this range.', W / 2, y + 44);
+            ctx.textAlign = 'left';
+          } else {
+            visibleRows.forEach((tx, idx) => {
+              if (idx % 2 === 1) {
+                ctx.fillStyle = '#f8fafc';
+                ctx.fillRect(20, y - 4, W - 40, rowH);
+              }
+              const isIn = tx.type === 'in';
+              const meta = CATEGORY_META[tx.category] || CATEGORY_META.Other;
+              const title = (tx.note ? tx.note : tx.category).slice(0, 42);
+              const sub = tx.note ? `${meta.short} · ${isIn ? 'Money In' : 'Money Out'}` : (isIn ? 'Money In' : 'Money Out');
+
+              ctx.fillStyle = '#0f172a';
+              ctx.font = '700 14px "Plus Jakarta Sans", system-ui, sans-serif';
+              ctx.fillText(title, 34, y + 18);
+
+              ctx.fillStyle = '#64748b';
+              ctx.font = '500 12px "Plus Jakarta Sans", system-ui, sans-serif';
+              ctx.fillText(sub, 34, y + 36);
+
+              ctx.fillStyle = '#475569';
+              ctx.font = '500 13px "JetBrains Mono", monospace';
+              ctx.fillText(formatDateDisplay(tx.date), 460, y + 26);
+
+              ctx.fillStyle = isIn ? '#059669' : '#e11d48';
+              ctx.font = 'bold 15px "JetBrains Mono", monospace';
+              ctx.textAlign = 'right';
+              ctx.fillText((isIn ? '+' : '-') + formatINR(tx.amount), W - 34, y + 26);
+              ctx.textAlign = 'left';
+
+              ctx.fillStyle = '#e2e8f0';
+              ctx.fillRect(34, y + rowH - 4, W - 68, 1);
+              y += rowH;
+            });
+          }
+
+          if (extraCount > 0) {
+            ctx.fillStyle = '#64748b';
+            ctx.font = '600 12px "Plus Jakarta Sans", system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(`+ ${extraCount} more older ${extraCount === 1 ? 'entry' : 'entries'} not shown`, W / 2, y + 20);
+            ctx.textAlign = 'left';
+          }
+
+          // Footer
+          ctx.fillStyle = '#f1f5f9';
+          ctx.fillRect(0, H - footerH, W, footerH);
+          ctx.fillStyle = '#475569';
+          ctx.font = '600 13px "Plus Jakarta Sans", system-ui, sans-serif';
+          ctx.fillText(`Total entries: ${list.length}  ·  Generated by MoneyWise`, 34, H - 32);
+          ctx.textAlign = 'right';
+          ctx.fillStyle = '#4f46e5';
+          ctx.fillText('Private Local Tracker', W - 34, H - 32);
+          ctx.textAlign = 'left';
+
+          $('shareMetaLabel').textContent = `${list.length} ${list.length === 1 ? 'entry' : 'entries'} · PNG ready`;
+        }
+
+        function renderAll(animateStreak = false) {
           renderNavigation();
+          syncShareRangeButtons();
           const metrics = computeMetrics();
           renderKPIs(metrics);
           renderAlerts(metrics);
           renderBudgets(metrics);
           renderGoal(metrics);
+          renderStreak(animateStreak);
           renderHistory();
           renderChart(metrics);
+          drawHistoryScreenshot();
           refreshIcons();
         }
 
         let scrollSpyLockedUntil = 0;
 
         function switchView(viewName) {
-          if (!['overview', 'budgets', 'history', 'goal'].includes(viewName)) return;
+          if (!['overview', 'budgets', 'history', 'goal', 'streak', 'share'].includes(viewName)) return;
           state.activeView = viewName;
           renderNavigation();
           const target = $(`view-${viewName}`);
@@ -2821,10 +3962,19 @@
             scrollSpyLockedUntil = Date.now() + 700;
             target.scrollIntoView({ behavior: 'smooth', block: 'start' });
           }
+          if (viewName === 'streak') {
+            setTimeout(() => {
+              renderStreak(true);
+              refreshIcons();
+            }, 220);
+          }
+          if (viewName === 'share') {
+            drawHistoryScreenshot();
+          }
         }
 
         function initScrollSpy() {
-          const sections = ['overview', 'budgets', 'history', 'goal']
+          const sections = ['overview', 'budgets', 'history', 'goal', 'streak', 'share']
             .map((name) => ({ name, el: $(`view-${name}`) }))
             .filter((item) => item.el);
 
@@ -2954,7 +4104,9 @@
 
         function openBudgetModal(focusCategory = null) {
           $('overallBudgetInput').value = String(state.budgets.overall);
+          $('savingsBudgetInput').value = String(state.budgets.savingsTarget || DEFAULT_BUDGETS.savingsTarget);
           setFieldError('errOverallBudget', $('overallBudgetInput'), '');
+          setFieldError('errSavingsBudget', $('savingsBudgetInput'), '');
 
           $('budgetCategoryInputs').innerHTML = SPENDING_CATEGORIES.map((cat) => {
             const slug = getCategorySlug(cat);
@@ -3079,27 +4231,41 @@
           state.goal = { ...DEFAULT_GOAL };
           state.budgets = {
             overall: DEFAULT_BUDGETS.overall,
+            savingsTarget: DEFAULT_BUDGETS.savingsTarget,
             categories: { ...DEFAULT_BUDGETS.categories },
           };
+          state.streak = { ...DEFAULT_STREAK };
+          state.lastStreakWon = false;
           saveTransactions();
           saveGoal();
           saveBudgets();
+          saveStreak();
           resetFilters();
-          renderAll();
-          showToast("Loaded Kabir's 8 entries, budgets & Headphones goal.", 'success');
+          renderAll(true);
+          showToast("Loaded Kabir's 8 entries, budgets, goal & emergency savings.", 'success');
         }
 
         // ============================================================
         // EVENT BINDING
         // ============================================================
         function bindEvents() {
-          // Strict real-time numeric guards on static numeric inputs
+          // Strict real-time numeric guards (numbers & decimal dot ONLY)
           attachStrictNumericGuard($('entryAmount'), 'errAmount');
           attachStrictNumericGuard($('editAmount'), 'editErrAmount');
           attachStrictNumericGuard($('goalAmountInput'), 'errGoalAmount');
           attachStrictNumericGuard($('overallBudgetInput'), 'errOverallBudget');
+          attachStrictNumericGuard($('savingsBudgetInput'), 'errSavingsBudget');
 
-          // Navigation buttons (Bottom Dock + Header + In-card links)
+          // Strict real-time alphabet guards (letters & spaces ONLY — no digits!)
+          attachStrictAlphaGuard($('goalNameInput'), 'errGoalName');
+          attachStrictAlphaGuard($('entryNote'), 'errNote');
+          attachStrictAlphaGuard($('editNote'), 'editErrNote');
+          attachStrictAlphaGuard($('shareRecipientInput'), 'errShareRecipient');
+
+          // Strict real-time phone digits-only guard (10 integer digits ONLY)
+          attachStrictPhoneGuard($('sharePhoneInput'), 'errSharePhone');
+
+          // Navigation buttons (Bottom Dock + In-card links)
           document.body.addEventListener('click', (e) => {
             const navBtn = e.target.closest('[data-nav]');
             if (navBtn) {
@@ -3125,7 +4291,6 @@
 
           // Open Add Modal buttons
           $('dockAddBtn').addEventListener('click', () => openAddModal());
-          $('headerAddBtn').addEventListener('click', () => openAddModal());
           $('emptyAddBtn').addEventListener('click', () => openAddModal());
           $('heroQuickAddIn').addEventListener('click', () => openAddModal('in', 'Pocket Money'));
           $('heroQuickAddOut').addEventListener('click', () => openAddModal('out', 'Food & Snacks'));
@@ -3309,6 +4474,11 @@
             if (e.target === $('budgetModal')) closeModal('budgetModal');
           });
 
+          $('editSavingsTargetBtn').addEventListener('click', () => {
+            openBudgetModal();
+            setTimeout(() => $('savingsBudgetInput').focus(), 140);
+          });
+
           $('budgetForm').addEventListener('submit', (e) => {
             e.preventDefault();
             let valid = true;
@@ -3320,6 +4490,15 @@
               valid = false;
             } else {
               setFieldError('errOverallBudget', $('overallBudgetInput'), '');
+            }
+
+            const savRaw = $('savingsBudgetInput').value.trim();
+            const savVal = Number(savRaw);
+            if (!savRaw || !/^\d+(\.\d{1,2})?$/.test(savRaw) || !Number.isFinite(savVal) || savVal <= 0) {
+              setFieldError('errSavingsBudget', $('savingsBudgetInput'), NUMERIC_BLOCK_MSG);
+              valid = false;
+            } else {
+              setFieldError('errSavingsBudget', $('savingsBudgetInput'), '');
             }
 
             const newCats = {};
@@ -3341,12 +4520,13 @@
 
             state.budgets = {
               overall: Math.round(ovVal * 100) / 100,
+              savingsTarget: Math.round(savVal * 100) / 100,
               categories: newCats,
             };
             saveBudgets();
             closeModal('budgetModal');
             renderAll();
-            showToast('Monthly budgets updated.', 'success');
+            showToast('Monthly budgets & savings target updated.', 'success');
           });
 
           // Confirm Modal
@@ -3387,7 +4567,7 @@
             if (state.transactions.length === 0) return;
             openConfirm({
               title: 'Clear all transactions?',
-              desc: `This removes all ${state.transactions.length} saved entries from your browser. You can reload sample data anytime.`,
+              desc: `This removes all ${state.transactions.length} saved entries from your browser. Your custom goal, budgets, and emergency savings stay saved.`,
               confirmLabel: 'Clear All',
               danger: true,
               onConfirm: () => {
@@ -3395,7 +4575,7 @@
                 saveTransactions();
                 resetFilters();
                 renderAll();
-                showToast('All transactions cleared.', 'info');
+                showToast('All transactions cleared. Your goal and budgets stay saved.', 'info');
               },
             });
           });
@@ -3447,6 +4627,183 @@
           $('resetFiltersBtn').addEventListener('click', resetFilters);
           $('emptyResetBtn').addEventListener('click', resetFilters);
 
+          // Emergency Savings Controls
+          $('streakBarsContainer').addEventListener('click', (e) => {
+            const barBtn = e.target.closest('[data-streak-step]');
+            if (!barBtn) return;
+            const clickedStep = Number(barBtn.dataset.streakStep);
+            if (!Number.isFinite(clickedStep)) return;
+            state.streak.completedSteps = clickedStep === state.streak.completedSteps ? clickedStep - 1 : clickedStep;
+            saveStreak();
+            renderStreak(true);
+            refreshIcons();
+            const totalSteps = getStreakTotalSteps();
+            if (state.streak.completedSteps >= totalSteps) {
+              showToast(`Bonus unlocked! +${formatINR(state.streak.bonusAmount)} extra from parents added to your emergency fund!`, 'success');
+            }
+          });
+
+          $('streakAddStepBtn').addEventListener('click', () => {
+            const totalSteps = getStreakTotalSteps();
+            if (state.streak.completedSteps >= totalSteps) return;
+            state.streak.completedSteps += 1;
+            saveStreak();
+            renderStreak(true);
+            refreshIcons();
+            if (state.streak.completedSteps >= totalSteps) {
+              showToast(`Emergency savings complete! +${formatINR(state.streak.bonusAmount)} parent bonus unlocked!`, 'success');
+            } else {
+              showToast(`Step ${state.streak.completedSteps}/${totalSteps} complete! Added ${formatINR(state.streak.stepAmount)} to emergency savings.`, 'success');
+            }
+          });
+
+          $('streakUndoStepBtn').addEventListener('click', () => {
+            if (state.streak.completedSteps <= 0) return;
+            state.streak.completedSteps -= 1;
+            saveStreak();
+            renderStreak(false);
+            refreshIcons();
+            showToast('Moved back one emergency savings step.', 'info');
+          });
+
+          $('replayStreakBtn').addEventListener('click', () => {
+            if (state.streak.completedSteps === 0) {
+              showToast('Add your first ₹200 step to watch the climb animation!', 'info');
+              return;
+            }
+            renderStreak(true);
+            refreshIcons();
+          });
+
+          $('streakResetBtn').addEventListener('click', () => {
+            if (state.streak.completedSteps <= 0) return;
+            openConfirm({
+              title: 'Reset emergency savings?',
+              desc: 'This resets your staircase back to Step 0 so you can start a fresh emergency savings challenge.',
+              confirmLabel: 'Reset Challenge',
+              danger: true,
+              onConfirm: () => {
+                state.streak.completedSteps = 0;
+                state.lastStreakWon = false;
+                saveStreak();
+                renderStreak(false);
+                refreshIcons();
+                showToast('Emergency savings reset to Step 0.', 'info');
+              },
+            });
+          });
+
+          // History Screenshot & Mobile Share Handlers
+          document.querySelectorAll('.share-range-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              state.shareRange = btn.dataset.shareRange;
+              saveShareSettings();
+              syncShareRangeButtons();
+              drawHistoryScreenshot();
+            });
+          });
+
+          $('shareRecipientInput').addEventListener('input', (e) => {
+            state.shareRecipient = e.target.value;
+            saveShareSettings();
+            drawHistoryScreenshot();
+          });
+          $('sharePhoneInput').addEventListener('input', (e) => {
+            state.sharePhone = e.target.value.replace(/\D+/g, '').slice(0, 10);
+            saveShareSettings();
+            $('whatsappShareLink').classList.add('hidden');
+            drawHistoryScreenshot();
+          });
+
+          $('generateShotBtn').addEventListener('click', () => {
+            drawHistoryScreenshot();
+            showToast('History screenshot updated!', 'success');
+          });
+
+          $('downloadShotBtn').addEventListener('click', () => {
+            drawHistoryScreenshot();
+            const canvas = $('historyShotCanvas');
+            if (!canvas) return;
+            const link = document.createElement('a');
+            link.download = `moneywise-history-${getTodayISO()}.png`;
+            link.href = canvas.toDataURL('image/png');
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast('Screenshot downloaded as PNG.', 'success');
+          });
+
+          $('copyShotBtn').addEventListener('click', async () => {
+            drawHistoryScreenshot();
+            const canvas = $('historyShotCanvas');
+            if (!canvas || !navigator.clipboard || typeof ClipboardItem === 'undefined') {
+              showToast('Copy not supported here — use Download PNG instead.', 'info');
+              return;
+            }
+            try {
+              const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+              if (!blob) throw new Error('no blob');
+              await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+              showToast('Screenshot copied! Paste it into any chat.', 'success');
+            } catch (err) {
+              showToast('Could not copy automatically — click Download PNG.', 'info');
+            }
+          });
+
+          $('sendShotBtn').addEventListener('click', async () => {
+            const phone = $('sharePhoneInput').value.replace(/\D/g, '');
+            const recipient = $('shareRecipientInput').value.trim();
+            if (recipient && !/^[A-Za-z\s]+$/.test(recipient)) {
+              setFieldError('errShareRecipient', $('shareRecipientInput'), ALPHA_BLOCK_MSG);
+              $('shareRecipientInput').focus();
+              return;
+            }
+            if (!/^\d{10}$/.test(phone)) {
+              setFieldError('errSharePhone', $('sharePhoneInput'), 'Please enter a valid 10-digit mobile number.');
+              $('sharePhoneInput').focus();
+              return;
+            }
+            setFieldError('errSharePhone', $('sharePhoneInput'), '');
+            drawHistoryScreenshot();
+
+            const list = getShareTransactions();
+            const totIn = list.reduce((a, t) => a + (t.type === 'in' ? t.amount : 0), 0);
+            const totOut = list.reduce((a, t) => a + (t.type === 'out' ? t.amount : 0), 0);
+            const summaryMsg = `Hi${recipient ? ' ' + recipient : ''}! Here is my MoneyWise summary (${formatLongToday()}): Received ${formatINR(totIn)}, Spent ${formatINR(totOut)}, Balance ${formatINR(totIn - totOut)}. (${list.length} entries)`;
+
+            // Always update real WhatsApp link (never uses window.open popup!)
+            const waLink = $('whatsappShareLink');
+            waLink.href = `https://wa.me/91${phone}?text=${encodeURIComponent(summaryMsg)}`;
+            $('whatsappLinkLabel').textContent = `Open WhatsApp (+91 ${phone.slice(0, 5)} ${phone.slice(5)})`;
+            waLink.classList.remove('hidden');
+
+            // Auto-download PNG screenshot so user can immediately attach it
+            const canvas = $('historyShotCanvas');
+            if (canvas) {
+              const dl = document.createElement('a');
+              dl.download = `moneywise-history-${getTodayISO()}.png`;
+              dl.href = canvas.toDataURL('image/png');
+              document.body.appendChild(dl);
+              dl.click();
+              document.body.removeChild(dl);
+            }
+
+            // Try native Web Share API with PNG file on mobile browsers
+            if (navigator.share && canvas && typeof File !== 'undefined') {
+              try {
+                const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+                const file = blob ? new File([blob], `moneywise-history-${getTodayISO()}.png`, { type: 'image/png' }) : null;
+                if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+                  await navigator.share({ title: 'MoneyWise History Snapshot', text: summaryMsg, files: [file] });
+                  return;
+                }
+              } catch (err) {
+                // Fall back gracefully to WhatsApp link below
+              }
+            }
+            showToast(`PNG saved! Tap the WhatsApp button to send to +91 ${phone}.`, 'success');
+          });
+
           // Escape closes active modal
           document.addEventListener('keydown', (e) => {
             if (e.key !== 'Escape') return;
@@ -3482,6 +4839,9 @@
 
           initSelects();
           loadFromStorage();
+          // Restore saved share screenshot inputs so nothing resets on refresh
+          if (state.shareRecipient) $('shareRecipientInput').value = state.shareRecipient;
+          if (state.sharePhone) $('sharePhoneInput').value = state.sharePhone;
           syncTypeToggle('entry', state.entryType);
           renderCategoryGrid('Food & Snacks');
           bindEvents();
